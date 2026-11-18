@@ -1,7 +1,26 @@
+
 import OpenAI from "openai";
+import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
+const FREE_LIMIT = 10;
+
+function getSchoolYear() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Toronto",
+    year: "numeric",
+    month: "numeric",
+  }).formatToParts(new Date());
+
+  const year = Number(parts.find((part) => part.type === "year")?.value);
+  const month = Number(parts.find((part) => part.type === "month")?.value);
+
+  return month >= 9 ? year : year - 1;
+}
+
 export async function POST(request: Request) {
+  let refund: (() => Promise<void>) | null = null;
+
   try {
     const apiKey = process.env.OPENAI_API_KEY;
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -48,48 +67,111 @@ export async function POST(request: Request) {
     const situation = body?.situation;
     const modeComplexe = body?.modeComplexe === true;
 
-    if (!situation || !situation.trim()) {
+    if (typeof situation !== "string" || !situation.trim()) {
       return Response.json(
         { error: "Aucune situation clinique fournie." },
         { status: 400 }
       );
     }
 
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("premium")
       .eq("id", user.id)
       .single();
 
-    const isPremium = profile?.premium === true;
+    if (profileError || !profile) {
+      console.error("ERREUR PROFIL :", profileError?.message);
+
+      return Response.json(
+        {
+          error:
+            "Impossible de vérifier ton abonnement. Réessaie plus tard.",
+        },
+        { status: 500 }
+      );
+    }
+
+    const isPremium = profile.premium === true;
 
     if (modeComplexe && !isPremium) {
       return Response.json(
         {
-          error: "Les cas complexes sont réservés aux utilisateurs Premium.",
-        },
-        { status: 403 }
-      );
-    }
-
-    const debutJournee = new Date();
-    debutJournee.setHours(0, 0, 0, 0);
-
-    const { count } = await supabase
-      .from("ptis")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .gte("created_at", debutJournee.toISOString());
-
-    if (!isPremium && (count || 0) >= 5) {
-      return Response.json(
-        {
           error:
-            "Limite gratuite atteinte : 5 PTI par jour. Passe Premium pour générer des PTI illimités.",
+            "Les cas complexes sont réservés aux utilisateurs Premium.",
         },
         { status: 403 }
       );
     }
+
+    // QUOTA ANNUEL
+
+    const schoolYear = getSchoolYear();
+    const resetsAt = `${schoolYear + 1}-09-01`;
+
+    let used: number | null = null;
+    let reservationId: string | null = null;
+
+    if (!isPremium) {
+      const requestId = randomUUID();
+
+      refund = async () => {
+        const { error } = await supabase.rpc("release_pti_credit", {
+          p_request_id: requestId,
+        });
+
+        if (error) {
+          console.error(
+            "ERREUR REMBOURSEMENT QUOTA :",
+            error.message
+          );
+        }
+      };
+
+      const { data, error } = await supabase.rpc(
+        "reserve_pti_credit",
+        {
+          p_user_id: user.id,
+          p_school_year: schoolYear,
+          p_request_id: requestId,
+        }
+      );
+
+      if (error) {
+        throw new Error(
+          "Impossible de vérifier ton quota. Réessaie plus tard."
+        );
+      }
+
+      if (data === null) {
+        refund = null;
+
+        return Response.json(
+          {
+            error:
+              "Tu as utilisé tes 10 PTI gratuits pour cette année scolaire. Passe Premium pour continuer à générer des PTI illimités !",
+            code: "ANNUAL_QUOTA_REACHED",
+            quota: {
+              limit: FREE_LIMIT,
+              used: FREE_LIMIT,
+              remaining: 0,
+              schoolYear,
+              resetsAt,
+            },
+          },
+          { status: 403 }
+        );
+      }
+
+      if (typeof data !== "number") {
+        throw new Error("Réponse de quota invalide.");
+      }
+
+      used = data;
+      reservationId = requestId;
+    }
+
+    // GÉNÉRATION DU PTI
 
     const client = new OpenAI({ apiKey });
 
@@ -175,17 +257,14 @@ Directives liées au constat 1 :
 - Cible : [client / famille / équipe de soins / PAB / infirmière / infirmière auxiliaire / autre, si pertinent]
 - Fréquence ou durée : [si pertinent]
 
-
 1.3 [objet précis de la directive]
 - Directive : [phrase courte et concrète]
 - Cible : [client / famille / équipe de soins / PAB / infirmière / infirmière auxiliaire / autre, si pertinent]
 - Fréquence ou durée : [si pertinent]
 
-
 ## 2. Constat prioritaire : [titre court du constat]
 Données qui appuient le constat :
 - ...
-
 
 Directives liées au constat 2 :
 
@@ -198,7 +277,6 @@ Directives liées au constat 2 :
 - Directive : [phrase courte et concrète]
 - Cible : [client / famille / équipe de soins / PAB / infirmière / infirmière auxiliaire / autre, si pertinent]
 - Fréquence ou durée : [si pertinent]
-
 
 2.3 [objet précis de la directive]
 - Directive : [phrase courte et concrète]
@@ -213,7 +291,6 @@ Directives liées au constat 3 :
 - Directive : [phrase courte et concrète]
 - Cible : [client / famille / équipe de soins / PAB / infirmière / infirmière auxiliaire / autre, si pertinent]
 - Fréquence ou durée : [si pertinent]
-
 
 3.2 [objet précis de la directive]
 - Directive : [phrase courte et concrète]
@@ -302,14 +379,84 @@ STYLE :
       input: prompt,
     });
 
-    return Response.json({
-      resultat: response.output_text,
+    const resultat = response.output_text;
+
+    if (
+      !resultat?.trim() ||
+      response.status === "failed" ||
+      response.status === "cancelled"
+    ) {
+      throw new Error(
+        "La génération a échoué. Réessaie dans quelques instants."
+      );
+    }
+
+    // RÉSULTAT ET COMPTEUR DE CRÉDITS
+
+    const result = Response.json({
+      resultat,
+      quota: isPremium
+        ? null
+        : {
+            limit: FREE_LIMIT,
+            used,
+            remaining: Math.max(0, FREE_LIMIT - (used ?? 0)),
+            schoolYear,
+            resetsAt,
+          },
     });
+
+    // Confirmer le crédit utilisé
+
+    refund = null;
+
+    if (reservationId) {
+      try {
+        const { error } = await supabase.rpc(
+          "commit_pti_credit",
+          {
+            p_request_id: reservationId,
+          }
+        );
+
+        if (error) {
+          console.error(
+            "ERREUR CONFIRMATION QUOTA :",
+            error.message
+          );
+        }
+      } catch (error) {
+        console.error(
+          "ERREUR CONFIRMATION QUOTA :",
+          error
+        );
+      }
+    }
+
+    return result;
+
   } catch (error: any) {
+
+    // Rembourser le crédit si la génération échoue
+
+    if (refund) {
+      try {
+        await refund();
+      } catch (refundError) {
+        console.error(
+          "ERREUR REMBOURSEMENT QUOTA :",
+          refundError
+        );
+      }
+    }
+
     console.error("ERREUR GENERER PTI :", error?.message);
 
     return Response.json(
-      { error: error?.message || "Erreur lors de la génération." },
+      {
+        error:
+          error?.message || "Erreur lors de la génération.",
+      },
       { status: 500 }
     );
   }
