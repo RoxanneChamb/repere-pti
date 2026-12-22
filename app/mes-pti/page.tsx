@@ -1,478 +1,2378 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
-
 import {
-  ClipboardList,
-  Star,
-  Trash2,
+  Check,
+  CheckCircle,
+  Sparkles,
+  Crown,
   FileText,
+  Brain,
+  Lock,
+  Infinity,
+  Download,
+  ShieldCheck,
   ArrowRight,
-  LogOut,
+  ArrowLeft,
+  Settings,
+  XCircle,
+  Target,
+  Calculator,
+  Syringe,
+  Droplets,
+  FlaskConical,
+  Activity,
+  ClipboardCheck,
+  GraduationCap,
+  Heart,
+  Clock,
+  Trophy,
+  BookOpen,
+  Plus,
+  Loader2,
+  RefreshCw,
+  CircleAlert,
+  Stethoscope,
+  Zap,
 } from "lucide-react";
 
-export default function MesPTIPage() {
-  const [ptis, setPtis] = useState<any[]>([]);
-  const [message, setMessage] = useState("Chargement...");
-  const [nbPTI, setNbPTI] = useState(0);
-  const [email, setEmail] = useState("");
+// =====================================================
+// STYLES COMMUNS
+// =====================================================
 
-  let niveau = "🌱 Junior";
-  let prochainPalier = 15;
-  let prochainNiveau = "Intermédiaire";
+const boutonPrincipal =
+  "inline-flex items-center justify-center gap-2 rounded-full bg-[#33213e] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#60406f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#79558b] disabled:cursor-not-allowed disabled:opacity-50";
 
-  if (nbPTI >= 15 && nbPTI < 30) {
-    niveau = "🌸 Intermédiaire";
-    prochainPalier = 30;
-    prochainNiveau = "Sénior";
-  } else if (nbPTI >= 30 && nbPTI < 60) {
-    niveau = "⭐ Infirmière sénior";
-    prochainPalier = 60;
-    prochainNiveau = "Experte clinique";
-  } else if (nbPTI >= 60) {
-    niveau = "👑 Experte clinique";
-  }
+const boutonSecondaire =
+  "inline-flex items-center justify-center gap-2 rounded-full border border-[#b49fbf] bg-white px-5 py-4 text-sm font-bold text-[#493056] transition hover:bg-[#f2ecf5] disabled:opacity-50";
 
-  const progression =
-    nbPTI >= 60
-      ? 100
-      : Math.min((nbPTI / prochainPalier) * 100, 100);
+const carte =
+  "rounded-2xl border border-[#ded4e1] bg-white p-6";
 
-  // TRI DES PTI
+const titreSection =
+  "text-xs font-bold uppercase tracking-[0.18em] text-[#684775]";
 
-  const trierPTI = (liste: any[]) => {
-    return [...liste].sort((a, b) => {
-      if (a.is_favorite && !b.is_favorite) return -1;
-      if (!a.is_favorite && b.is_favorite) return 1;
+type Statut = "chargement" | "gratuit" | "premium" | "deconnecte" | "erreur";
 
-      return (
-        new Date(b.created_at).getTime() -
-        new Date(a.created_at).getTime()
-      );
-    });
-  };
+// =====================================================
+// FONCTIONNALITÉS PREMIUM
+// =====================================================
 
-  // CHARGEMENT DES PTI
+const fonctionnalites = [
+  {
+    titre: "PTI illimités",
+    description:
+      "Développe ton raisonnement clinique, structure tes constats et travaille tes directives infirmières sans limite.",
+    icon: FileText,
+    couleur: "bg-[#e4d9ed] text-[#493056]",
+    etiquette: "Raisonnement clinique",
+  },
+  {
+    titre: "Quiz cliniques illimités",
+    description:
+      "Révise tes connaissances avec des situations cliniques et des questions qui stimulent ta réflexion.",
+    icon: Brain,
+    couleur: "bg-[#f1dfe2] text-[#854557]",
+    etiquette: "Révision",
+  },
+  {
+    titre: "Quiz par spécialité",
+    description:
+      "Périnatalité, urgence, santé mentale, cardiologie, respiratoire et plus encore.",
+    icon: Stethoscope,
+    couleur: "bg-[#e8e8f2] text-[#544e70]",
+    etiquette: "Apprentissage ciblé",
+  },
+  {
+    titre: "Cas cliniques complexes",
+    description:
+      "Travaille les priorités, les risques, la surveillance avancée et la détérioration clinique.",
+    icon: Target,
+    couleur: "bg-amber-100 text-amber-700",
+    etiquette: "Raisonnement avancé",
+  },
+  {
+    titre: "Export PDF",
+    description:
+      "Télécharge tes PTI dans un format professionnel pour les conserver et les relire.",
+    icon: Download,
+    couleur: "bg-emerald-100 text-emerald-700",
+    etiquette: "Organisation",
+  },
+  {
+    titre: "Historique complet",
+    description:
+      "Retrouve tes PTI précédents pour revoir ton travail et poursuivre ton apprentissage.",
+    icon: BookOpen,
+    couleur: "bg-[#e4d9ed] text-[#684775]",
+    etiquette: "Progression",
+  },
+];
 
-  const chargerPTI = async () => {
-    const authResult = await supabase.auth.getUser();
-    const user = authResult.data.user;
+// =====================================================
+// REPÈRE CALCULS
+// =====================================================
 
-    if (!user) {
-      setMessage("Tu dois être connectée.");
-      return;
-    }
+const outilsCalculs = [
+  {
+    titre: "Mode pratique",
+    description:
+      "Quatre niveaux, exercices renouvelables, indices et corrections détaillées.",
+    icon: Calculator,
+    couleur: "bg-[#e4d9ed] text-[#493056]",
+    href: "/calculs",
+  },
+  {
+    titre: "Mode examen",
+    description:
+      "10, 20 ou 30 questions, chronomètre facultatif et situations cliniques complexes.",
+    icon: ClipboardCheck,
+    couleur: "bg-[#f1dfe2] text-[#854557]",
+    href: "/calculs/examen",
+  },
+  {
+    titre: "Laboratoire virtuel",
+    description:
+      "Manipule du matériel virtuel et pratique tes préparations de médicaments.",
+    icon: FlaskConical,
+    couleur: "bg-[#e8e8f2] text-[#544e70]",
+    href: "/calculs/simulateur",
+  },
+];
 
-    setEmail(user.email || "");
+const ateliers = [
+  {
+    titre: "Comptage des gouttes IV",
+    description: "Observe les gouttes et calcule ton débit.",
+    icon: Droplets,
+    couleur: "bg-[#e8e8f2] text-[#544e70]",
+  },
+  {
+    titre: "Lecture de seringues",
+    description: "Lis les graduations avec une option de zoom.",
+    icon: Syringe,
+    couleur: "bg-[#e4d9ed] text-[#493056]",
+  },
+  {
+    titre: "Préparation de seringues",
+    description: "Analyse une prescription et ajuste ton piston.",
+    icon: Syringe,
+    couleur: "bg-[#f1dfe2] text-[#854557]",
+  },
+  {
+    titre: "Pompe volumétrique",
+    description: "Programme le débit et le volume à perfuser.",
+    icon: Activity,
+    couleur: "bg-emerald-100 text-emerald-700",
+  },
+  {
+    titre: "Dilution de médicaments",
+    description: "Calcule et prépare une solution diluée.",
+    icon: FlaskConical,
+    couleur: "bg-amber-100 text-amber-700",
+  },
+];
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("pti_count")
-      .eq("id", user.id)
-      .maybeSingle();
+// =====================================================
+// COMPARATIF GRATUIT / PREMIUM
+// =====================================================
 
-    setNbPTI(profile?.pti_count || 0);
+const comparatif = [
+  {
+    titre: "Génération de PTI",
+    gratuit: "10 / année scolaire",
+    premium: "Illimitée",
+  },
+  {
+    titre: "Quiz cliniques",
+    gratuit: "Accès limité",
+    premium: "Illimités",
+  },
+  {
+    titre: "Quiz par spécialité",
+    gratuit: false,
+    premium: true,
+  },
+  {
+    titre: "Cas cliniques complexes Premium",
+    gratuit: false,
+    premium: true,
+  },
+  {
+    titre: "Export PDF professionnel",
+    gratuit: false,
+    premium: true,
+  },
+  {
+    titre: "Historique complet",
+    gratuit: false,
+    premium: true,
+  },
+  {
+    titre: "Repère Calculs — exercices",
+    gratuit: false,
+    premium: true,
+  },
+  {
+    titre: "Quatre niveaux de calculs",
+    gratuit: false,
+    premium: true,
+  },
+  {
+    titre: "Examens de calculs de médicaments",
+    gratuit: false,
+    premium: true,
+  },
+  {
+    titre: "Examens avec cas cliniques complexes",
+    gratuit: false,
+    premium: true,
+  },
+  {
+    titre: "Laboratoire virtuel — cinq ateliers",
+    gratuit: false,
+    premium: true,
+  },
+  {
+    titre: "Nouveautés Premium en priorité",
+    gratuit: false,
+    premium: true,
+  },
+];
 
-    const { data, error } = await supabase
-      .from("ptis")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
+// =====================================================
+// QUESTIONS FRÉQUENTES
+// =====================================================
 
-    if (error) {
-      setMessage(error.message);
-      return;
-    }
+const questionsFrequentes = [
+  {
+    question: "Qu'est-ce qui est inclus dans mon abonnement ?",
+    reponse:
+      "Un seul abonnement donne accès aux fonctionnalités Premium de Repère PTI : PTI illimités, quiz cliniques, quiz par spécialité, export PDF, cas complexes, historique complet et l'ensemble de Repère Calculs.",
+  },
+  {
+    question: "Repère Calculs est-il inclus dans le prix ?",
+    reponse:
+      "Oui ! Les exercices de calculs, le mode examen et les cinq ateliers du laboratoire virtuel sont compris dans ton abonnement Premium. Aucun abonnement supplémentaire n'est nécessaire.",
+  },
+  {
+    question: "Est-ce que je peux annuler mon abonnement ?",
+    reponse:
+      "Oui. Ton abonnement est mensuel et tu peux demander son annulation en tout temps depuis le portail sécurisé Stripe, accessible sur cette page.",
+  },
+  {
+    question: "Est-ce adapté à ma première session ?",
+    reponse:
+      "Absolument. Repère Calculs propose quatre niveaux de difficulté, des conversions de base aux situations cliniques complexes. Tu peux avancer à ton rythme.",
+  },
+  {
+    question: "Est-ce que les exercices sont toujours les mêmes ?",
+    reponse:
+      "Les exercices de calculs utilisent des modèles dont les valeurs sont générées aléatoirement. Tu peux ainsi pratiquer plusieurs fois une même notion avec des données différentes.",
+  },
+  {
+    question: "Puis-je utiliser Repère PTI sur mon téléphone ?",
+    reponse:
+      "L'interface est conçue pour s'adapter aux ordinateurs, aux tablettes et aux téléphones. Certains exercices de manipulation sont toutefois plus confortables sur un grand écran.",
+  },
+  {
+    question: "Est-ce un outil clinique officiel ?",
+    reponse:
+      "Non. Repère PTI est un outil pédagogique indépendant qui soutient l'apprentissage. Il ne remplace pas les références cliniques, ton jugement professionnel ou l'encadrement pédagogique.",
+  },
+  {
+    question: "Comment puis-je gérer mon paiement ?",
+    reponse:
+      "Le paiement est traité par Stripe. Une fois abonnée, tu peux accéder à ton portail pour consulter tes factures, modifier ton moyen de paiement ou gérer ton abonnement.",
+  },
+];
 
-    setPtis(trierPTI(data || []));
-    setMessage("");
-  };
+// =====================================================
+// ILLUSTRATION DU LABORATOIRE VIRTUEL
+// =====================================================
 
-  useEffect(() => {
-    chargerPTI();
-  }, []);
+function IllustrationLaboratoire() {
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-[#ded4e1] bg-[#f5eff7] p-4 sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#684775]">
+          <FlaskConical className="h-4 w-4" />
+          Repère Lab
+        </p>
 
-  // FAVORIS
+        <span className="rounded-full bg-white px-3 py-2 text-[10px] font-bold text-[#6d6073]">
+          Aperçu
+        </span>
+      </div>
 
-  const toggleFavori = async (
-    id: string,
-    valeurActuelle: boolean
-  ) => {
-    const { error } = await supabase
-      .from("ptis")
-      .update({ is_favorite: !valeurActuelle })
-      .eq("id", id);
+      <svg
+        viewBox="0 0 480 340"
+        className="mx-auto mt-3 h-auto w-full"
+        role="img"
+        aria-label="Illustration d'une perfusion, d'une seringue graduée et d'une pompe volumétrique virtuelle"
+      >
+        {/* PERFUSION IV */}
 
-    if (error) {
-      alert("Erreur : " + error.message);
-      return;
-    }
+        <path
+          d="M80 8 V25"
+          stroke="#94a3b8"
+          strokeWidth="5"
+        />
 
-    setPtis((anciensPTI) =>
-      trierPTI(
-        anciensPTI.map((pti) =>
-          pti.id === id
-            ? { ...pti, is_favorite: !valeurActuelle }
-            : pti
-        )
-      )
-    );
-  };
+        <rect
+          x="30" y="25" width="100" height="85"
+          rx="13" fill="white"
+          stroke="#a78bfa" strokeWidth="2"
+        />
 
-  // SUPPRESSION
+        <path
+          d="M35 65 Q80 59 125 65 V97 Q125 105 115 105 H45 Q35 105 35 97Z"
+          fill="#ddd6fe"
+        />
 
-  const supprimerPTI = async (id: string) => {
-    const confirmation = confirm("Supprimer ce PTI ?");
+        <rect
+          x="43" y="38" width="74" height="42"
+          rx="5" fill="white" stroke="#ede9fe"
+        />
 
-    if (!confirmation) return;
+        <text
+          x="80" y="54"
+          fontSize="10" textAnchor="middle"
+          fontWeight="bold" fill="#64748b"
+        >
+          SOLUTÉ IV
+        </text>
 
-    const { error } = await supabase
-      .from("ptis")
-      .delete()
-      .eq("id", id);
+        <text
+          x="80" y="68"
+          fontSize="8" textAnchor="middle"
+          fill="#7c3aed"
+        >
+          SIMULATION
+        </text>
 
-    if (error) {
-      alert("Erreur : " + error.message);
-      return;
-    }
+        <path
+          d="M80 110 V135"
+          stroke="#a78bfa"
+          strokeWidth="7"
+        />
 
-    setPtis((anciensPTI) =>
-      anciensPTI.filter((pti) => pti.id !== id)
-    );
-  };
+        <rect
+          x="55" y="129" width="50" height="18"
+          rx="5" fill="#c4b5fd"
+        />
 
-  // DÉCONNEXION
+        <rect
+          x="52" y="146" width="56" height="112"
+          rx="17" fill="white"
+          stroke="#a78bfa" strokeWidth="2"
+        />
 
-  const deconnexion = async () => {
-    await supabase.auth.signOut();
-    window.location.href = "/login";
-  };
+        <path
+          d="M80 147 V159"
+          stroke="#a78bfa"
+          strokeWidth="5"
+        />
+
+        <path
+          d="M80 173 Q68 186 74 192 Q80 199 86 192 Q92 186 80 173Z"
+          fill="#8b5cf6"
+        />
+
+        <path
+          d="M57 233 Q80 229 103 233 V242 Q103 253 91 253 H69 Q57 253 57 242Z"
+          fill="#c4b5fd"
+        />
+
+        <path
+          d="M80 258 V302"
+          stroke="#a78bfa"
+          strokeWidth="7"
+          strokeLinecap="round"
+        />
+
+        <text
+          x="80" y="328" textAnchor="middle"
+          fontSize="12" fontWeight="bold"
+          fill="#64748b"
+        >
+          Gouttes IV
+        </text>
+
+        {/* SERINGUE */}
+
+        <rect
+          x="226" y="18" width="13" height="25"
+          rx="3" fill="#cbd5e1"
+          stroke="#94a3b8"
+        />
+
+        <path
+          d="M222 43 H243 V54 H222Z"
+          fill="#e2e8f0"
+          stroke="#94a3b8"
+        />
+
+        <rect
+          x="201" y="54" width="63" height="220"
+          rx="5" fill="white"
+          stroke="#94a3b8" strokeWidth="2"
+        />
+
+        {/* Volume illustré : 1,8 mL sur 3 mL */}
+
+        <rect
+          x="204" y="64"
+          width="57" height="118.8"
+          fill="#c4b5fd"
+        />
+
+        <rect
+          x="209" y="64"
+          width="6" height="118.8"
+          fill="white" opacity="0.4"
+        />
+
+        <path
+          d="M232.5 190.8 V306"
+          stroke="#94a3b8"
+          strokeWidth="10"
+        />
+
+        <rect
+          x="204" y="182.8"
+          width="57" height="8"
+          rx="2" fill="#334155"
+        />
+
+        {Array.from({ length: 31 }, (_, i) => {
+          const y = 64 + i * 6.6;
+
+          return (
+            <g key={i}>
+              <line
+                x1={i % 5 === 0 ? 178 : 190}
+                x2="201"
+                y1={y}
+                y2={y}
+                stroke="#475569"
+                strokeWidth={i % 5 === 0 ? 1.6 : 0.8}
+              />
+
+              {i % 5 === 0 && (
+                <text
+                  x="173"
+                  y={y + 3}
+                  textAnchor="end"
+                  fontSize="10"
+                  fontWeight="bold"
+                  fill="#475569"
+                >
+                  {(i / 10).toLocaleString("fr-CA")}
+                </text>
+              )}
+            </g>
+          );
+        })}
+
+        <path
+          d="M189 274 H276"
+          stroke="#94a3b8"
+          strokeWidth="7"
+          strokeLinecap="round"
+        />
+
+        <path
+          d="M208 306 H257"
+          stroke="#94a3b8"
+          strokeWidth="7"
+          strokeLinecap="round"
+        />
+
+        <text
+          x="272" y="59"
+          fontSize="10" fontWeight="bold"
+          fill="#64748b"
+        >
+          mL
+        </text>
+
+        <text
+          x="232" y="328" textAnchor="middle"
+          fontSize="12" fontWeight="bold"
+          fill="#64748b"
+        >
+          Seringues
+        </text>
+
+        {/* POMPE VOLUMÉTRIQUE */}
+
+        <rect
+          x="325" y="55"
+          width="140" height="246"
+          rx="19" fill="#e2e8f0"
+          stroke="#94a3b8" strokeWidth="2"
+        />
+
+        <text
+          x="395" y="72" textAnchor="middle"
+          fontSize="8" fontWeight="bold"
+          fill="#64748b"
+        >
+          REPÈRE INFUSION LAB
+        </text>
+
+        <rect
+          x="337" y="82"
+          width="116" height="92"
+          rx="8" fill="#1e293b"
+        />
+
+        <text
+          x="347" y="99"
+          fontSize="9" fontWeight="bold"
+          fill="#67e8f9"
+        >
+          DÉBIT
+        </text>
+
+        <text
+          x="347" y="119"
+          fontSize="23" fontWeight="bold"
+          fill="white"
+        >
+          125
+        </text>
+
+        <text
+          x="418" y="119"
+          fontSize="9" fill="#cbd5e1"
+        >
+          mL/h
+        </text>
+
+        <line
+          x1="347" x2="443"
+          y1="130" y2="130"
+          stroke="#475569"
+        />
+
+        <text
+          x="347" y="142"
+          fontSize="8" fill="#67e8f9"
+        >
+          VOLUME À PERFUSER
+        </text>
+
+        <text
+          x="347" y="160"
+          fontSize="17" fontWeight="bold"
+          fill="white"
+        >
+          500 mL
+        </text>
+
+        {Array.from({ length: 12 }, (_, i) => {
+          const touches = [
+            "1", "2", "3",
+            "4", "5", "6",
+            "7", "8", "9",
+            ",", "0", "C",
+          ];
+
+          const x = 337 + (i % 3) * 39;
+          const y = 183 + Math.floor(i / 3) * 22;
+
+          return (
+            <g key={i}>
+              <rect
+                x={x} y={y}
+                width="36" height="19"
+                rx="4"
+                fill={i === 11 ? "#fef3c7" : "white"}
+                stroke="#cbd5e1"
+              />
+
+              <text
+                x={x + 18} y={y + 13}
+                textAnchor="middle"
+                fontSize="10" fontWeight="bold"
+                fill="#334155"
+              >
+                {touches[i]}
+              </text>
+            </g>
+          );
+        })}
+
+        <rect
+          x="337" y="274"
+          width="116" height="17"
+          rx="5" fill="#059669"
+        />
+
+        <text
+          x="395" y="286"
+          textAnchor="middle"
+          fontSize="8" fontWeight="bold"
+          fill="white"
+        >
+          VALIDER
+        </text>
+
+        <text
+          x="395" y="328"
+          textAnchor="middle"
+          fontSize="12" fontWeight="bold"
+          fill="#64748b"
+        >
+          Pompe virtuelle
+        </text>
+      </svg>
+
+      <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+        {["Observe", "Manipule", "Comprends"].map((texte) => (
+          <div
+            key={texte}
+            className="rounded-xl bg-white px-2 py-3 text-xs font-bold text-[#684775]"
+          >
+            {texte}
+          </div>
+        ))}
+      </div>
+
+      <p className="mt-3 text-center text-[10px] text-[#78697f]">
+        Illustrations pédagogiques du laboratoire virtuel.
+      </p>
+    </div>
+  );
+}
+
+// =====================================================
+// APERÇU DE SERINGUE ANIMÉ
+// Démonstration visuelle uniquement
+// =====================================================
+
+function ApercuSeringue() {
+  const [cran, setCran] = useState(12);
+
+  const volume = cran / 10;
+  const position = 40 + cran * 5.4;
 
   return (
-    <main className="min-h-screen bg-[#fbf9f6] text-[#33213e]">
-      <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pb-24">
+    <div className="rounded-xl border border-[#ded4e1] bg-white p-5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#684775]">
+          <Syringe className="h-4 w-4" />
+          Aperçu interactif
+        </p>
 
-        {/* NAVIGATION */}
+        <span className="rounded-full bg-[#f2ecf5] px-3 py-1 text-[10px] font-bold text-[#684775]">
+          Démonstration
+        </span>
+      </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="text-sm font-semibold text-[#765383] underline-offset-4 hover:underline"
+      <div className="mt-4 grid grid-cols-1 items-center gap-4 min-[420px]:grid-cols-2">
+        <div className="rounded-2xl bg-[#f5eff7] p-2">
+          <svg
+            viewBox="0 0 165 270"
+            className="mx-auto h-[240px] w-full"
+            role="img"
+            aria-label={`Démonstration d'une seringue contenant ${volume.toLocaleString("fr-CA")} mL`}
           >
-            ← Retour à l’accueil
-          </Link>
+            <rect
+              x="91" y="8" width="12" height="20"
+              rx="3" fill="#cbd5e1"
+              stroke="#94a3b8"
+            />
+
+            <rect
+              x="68" y="28" width="58" height="186"
+              rx="4" fill="white"
+              stroke="#94a3b8" strokeWidth="1.5"
+            />
+
+            <rect
+              x="71" y="40" width="52"
+              height={position - 40}
+              fill="#c4b5fd"
+            />
+
+            <path
+              d={`M97 ${position + 7} V250`}
+              stroke="#94a3b8"
+              strokeWidth="9"
+            />
+
+            <rect
+              x="71" y={position}
+              width="52" height="7"
+              rx="1" fill="#334155"
+            />
+
+            {Array.from({ length: 31 }, (_, i) => (
+              <g key={i}>
+                <line
+                  x1={i % 5 === 0 ? 46 : 58}
+                  x2="68"
+                  y1={40 + i * 5.4}
+                  y2={40 + i * 5.4}
+                  stroke="#475569"
+                  strokeWidth={i % 5 === 0 ? 1.5 : 0.7}
+                />
+
+                {i % 5 === 0 && (
+                  <text
+                    x="41"
+                    y={43 + i * 5.4}
+                    textAnchor="end"
+                    fontSize="9"
+                    fontWeight="bold"
+                    fill="#475569"
+                  >
+                    {(i / 10).toLocaleString("fr-CA")}
+                  </text>
+                )}
+              </g>
+            ))}
+
+            <path
+              d="M54 214 H140 M75 250 H119"
+              stroke="#94a3b8"
+              strokeWidth="6"
+              strokeLinecap="round"
+            />
+
+            <text
+              x="135" y="35"
+              fontSize="9" fill="#64748b"
+            >
+              mL
+            </text>
+          </svg>
+        </div>
+
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-[#6d6073]">
+            Volume illustré
+          </p>
+
+          <p className="mt-2 text-4xl font-bold tabular-nums text-[#493056]">
+            {volume.toLocaleString("fr-CA")}
+            <span className="ml-1 text-base">mL</span>
+          </p>
+
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setCran((n) => Math.max(0, n - 1))}
+              disabled={cran === 0}
+              aria-label="Diminuer le volume illustré"
+              className="rounded-xl border border-[#ded4e1] bg-[#f2ecf5] py-3 text-xl font-bold text-[#493056] disabled:opacity-40"
+            >
+              −
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setCran((n) => Math.min(30, n + 1))}
+              disabled={cran === 30}
+              aria-label="Augmenter le volume illustré"
+              className="rounded-xl bg-[#33213e] py-3 text-xl font-bold text-white disabled:opacity-40"
+            >
+              +
+            </button>
+          </div>
+
+          <input
+            type="range"
+            min={0}
+            max={30}
+            step={1}
+            value={cran}
+            onChange={(e) => setCran(Number(e.target.value))}
+            aria-label="Position du piston de démonstration"
+            aria-valuetext={`${volume.toLocaleString("fr-CA")} mL`}
+            className="mt-5 w-full cursor-pointer accent-[#493056]"
+          />
+
+          <div className="mt-2 flex justify-between text-xs text-[#78697f]">
+            <span>0 mL</span>
+            <span>3 mL</span>
+          </div>
+
+          <p className="mt-4 text-xs leading-5 text-[#6d6073]">
+            Essaie de déplacer le piston !
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#f2ecf5] p-3">
+        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#684775]" />
+
+        <p className="text-xs leading-5 text-[#684775]">
+          Les prescriptions, les exercices, le zoom et les
+          corrections sont accessibles avec Premium.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// =====================================================
+// BANDEAU D'ERREUR
+// =====================================================
+
+function MessageErreur({
+  message,
+}: {
+  message: string;
+}) {
+  if (!message) return null;
+
+  return (
+    <div
+      role="alert"
+      className="mt-4 flex items-start gap-3 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-700"
+    >
+      <CircleAlert className="h-5 w-5 shrink-0" />
+      <p>{message}</p>
+    </div>
+  );
+}
+
+// =====================================================
+// PAGE PRINCIPALE
+// =====================================================
+
+export default function PremiumPage() {
+  const [statut, setStatut] =
+    useState<Statut>("chargement");
+
+  const [chargement, setChargement] = useState(false);
+  const [chargementPortail, setChargementPortail] = useState(false);
+
+  const [messageErreur, setMessageErreur] = useState("");
+  const [revision, setRevision] = useState(0);
+
+  const premium = statut === "premium";
+  const connecte = statut === "premium" || statut === "gratuit";
+
+  // ===================================================
+  // VÉRIFICATION DU PROFIL SUPABASE
+  // ===================================================
+
+  useEffect(() => {
+    let actif = true;
+    let requete = 0;
+    let minuterie: number | undefined;
+
+    async function verifierPremium() {
+      const idRequete = ++requete;
+
+      const estActuelle = () =>
+        actif && idRequete === requete;
+
+      try {
+        const {
+          data: { session },
+          error: sessionError,
+        } = await supabase.auth.getSession();
+
+        if (!estActuelle()) return;
+
+        if (sessionError) {
+          throw sessionError;
+        }
+
+        if (!session) {
+          setStatut("deconnecte");
+          return;
+        }
+
+        const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
+
+        if (!estActuelle()) return;
+
+        if (userError) {
+          if (userError.name === "AuthSessionMissingError") {
+            setStatut("deconnecte");
+            return;
+          }
+
+          throw userError;
+        }
+
+        if (!user) {
+          setStatut("deconnecte");
+          return;
+        }
+
+        const {
+          data: profile,
+          error: profileError,
+        } = await supabase
+          .from("profiles")
+          .select("premium")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (!estActuelle()) return;
+
+        if (profileError || !profile) {
+          throw profileError ||
+            new Error("Profil introuvable.");
+        }
+
+        setStatut(
+          profile.premium === true
+            ? "premium"
+            : "gratuit"
+        );
+
+      } catch (error) {
+        console.error(
+          "Erreur de vérification Premium :",
+          error
+        );
+
+        if (estActuelle()) {
+          setStatut("erreur");
+        }
+      }
+    }
+
+    void verifierPremium();
+
+    const verifierAuRetour = () => {
+      void verifierPremium();
+    };
+
+    window.addEventListener("focus", verifierAuRetour);
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!actif) return;
+
+      if (
+        event === "INITIAL_SESSION" ||
+        event === "TOKEN_REFRESHED"
+      ) {
+        return;
+      }
+
+      requete++;
+
+      if (minuterie !== undefined) {
+        window.clearTimeout(minuterie);
+      }
+
+      if (event === "SIGNED_OUT" || !session) {
+        setStatut("deconnecte");
+        return;
+      }
+
+      setStatut("chargement");
+
+      minuterie = window.setTimeout(() => {
+        void verifierPremium();
+      }, 0);
+    });
+
+    return () => {
+      actif = false;
+      requete++;
+
+      if (minuterie !== undefined) {
+        window.clearTimeout(minuterie);
+      }
+
+      subscription.unsubscribe();
+
+      window.removeEventListener(
+        "focus",
+        verifierAuRetour
+      );
+    };
+  }, [revision]);
+
+  function actualiser() {
+    setMessageErreur("");
+    setStatut("chargement");
+    setRevision((n) => n + 1);
+  }
+
+  // ===================================================
+  // STRIPE — PAIEMENT ET PORTAIL
+  // ===================================================
+
+  async function ouvrirStripe(
+    type: "checkout" | "portail"
+  ) {
+    if (chargement || chargementPortail) return;
+
+    if (
+      type === "checkout" &&
+      statut !== "gratuit" &&
+      statut !== "deconnecte"
+    ) return;
+
+    if (type === "portail" && !premium) return;
+
+    setMessageErreur("");
+
+    const setOccupation =
+      type === "checkout"
+        ? setChargement
+        : setChargementPortail;
+
+    setOccupation(true);
+
+    try {
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      if (!session) {
+        window.location.href = "/login";
+        return;
+      }
+
+      const endpoint =
+        type === "checkout"
+          ? "/api/create-checkout-session"
+          : "/api/create-portal-session";
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
+
+      const data = await response.json().catch(() => null);
+
+      if (
+        !response.ok ||
+        typeof data?.url !== "string" ||
+        !data.url
+      ) {
+        throw new Error(
+          typeof data?.error === "string"
+            ? data.error
+            : "Impossible d'ouvrir Stripe. Réessaie."
+        );
+      }
+
+      const destination = new URL(data.url);
+
+      if (
+        destination.protocol !== "https:" ||
+        !(
+          destination.hostname === "stripe.com" ||
+          destination.hostname.endsWith(".stripe.com")
+        )
+      ) {
+        throw new Error("Adresse de paiement invalide.");
+      }
+
+      window.location.href = destination.href;
+
+    } catch (error) {
+      console.error(error);
+
+      setMessageErreur(
+        error instanceof Error
+          ? error.message
+          : "Une erreur est survenue. Réessaie."
+      );
+
+      setOccupation(false);
+    }
+  }
+
+  const ouvrirCheckout = () =>
+    ouvrirStripe("checkout");
+
+  const ouvrirPortailAbonnement = () =>
+    ouvrirStripe("portail");
+
+  const allerAuPrix = () => {
+    document
+      .getElementById("abonnement")
+      ?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+  };
+
+  // ===================================================
+  // ÉCRAN DE CHARGEMENT
+  // ===================================================
+
+  if (statut === "chargement") {
+    return (
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#fbf9f6] px-4">
+        <div className="text-center">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-xl bg-white">
+            <Loader2 className="h-9 w-9 animate-spin text-[#684775]" />
+          </div>
+
+          <h2 className="mt-5 text-xl font-bold text-[#33213e]">
+            Préparation de ton espace...
+          </h2>
+
+          <p className="mt-2 text-sm text-[#6d6073]">
+            Vérification de ton abonnement Premium.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  // ===================================================
+  // ERREUR DE VÉRIFICATION
+  // ===================================================
+
+  if (statut === "erreur") {
+    return (
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#fbf9f6] px-4">
+        <div className="w-full max-w-lg rounded-2xl border border-[#ded4e1] bg-white p-8 text-center">
+          <CircleAlert className="mx-auto h-10 w-10 text-[#684775]" />
+
+          <h2 className="mt-5 text-2xl font-bold">
+            Petit problème de connexion
+          </h2>
+
+          <p className="mt-3 text-sm leading-7 text-[#64566d]">
+            Nous n&apos;avons pas réussi à vérifier ton abonnement.
+            Cela ne signifie pas que ton abonnement est inactif.
+          </p>
 
           <button
             type="button"
-            onClick={deconnexion}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#ded4e1] bg-white px-4 py-2.5 text-sm font-semibold text-[#493056] transition hover:bg-[#f2ecf5]"
+            onClick={actualiser}
+            className={`${boutonPrincipal} mt-6 w-full`}
           >
-            <LogOut className="h-4 w-4" />
-            Me déconnecter
+            <RefreshCw className="h-4 w-4" />
+            Réessayer
           </button>
-        </div>
 
-        {/* EN-TÊTE */}
-
-        <header className="mt-6 grid overflow-hidden rounded-2xl lg:grid-cols-[1.25fr_0.75fr]">
-
-          <div className="flex flex-col justify-center bg-[#dfd4ee] px-6 py-10 sm:p-12 lg:p-14">
-
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#493056]">
-              <ClipboardList className="h-4 w-4" />
-              Historique personnel
-            </p>
-
-            <h1
-              className="mt-5 text-5xl font-medium leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl"
-              style={{
-                fontFamily:
-                  "var(--font-repere-serif, Georgia), serif",
-              }}
-            >
-              Mes <span className="italic">PTI.</span>
-            </h1>
-
-            <p className="mt-6 max-w-2xl text-base leading-7 text-[#493056] md:text-lg">
-              Retrouve tes plans thérapeutiques infirmiers
-              générés, épingle tes favoris et suis ta
-              progression clinique.
-            </p>
-
-            {email && (
-              <p className="mt-4 break-words text-sm font-medium text-[#64566d]">
-                {email}
-              </p>
-            )}
-
-            <Link
-              href="/generer"
-              className="mt-7 inline-flex w-fit items-center justify-center gap-2 rounded-full bg-[#33213e] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#60406f]"
-            >
-              Générer un PTI
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-
-          </div>
-
-          {/* PROGRESSION CLINIQUE */}
-
-          <section className="flex flex-col justify-center bg-[#493056] px-6 py-10 text-white sm:p-10 lg:p-12">
-
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#e4d9ed]">
-              Niveau actuel
-            </p>
-
-            <h2 className="mt-3 text-2xl font-semibold leading-snug md:text-3xl">
-              {niveau}
-            </h2>
-
-            <div className="mt-6 grid grid-cols-2 gap-4 border-y border-white/20 py-5">
-
-              <div>
-                <p className="text-3xl font-semibold tabular-nums">
-                  {nbPTI}
-                </p>
-
-                <p className="mt-1 text-xs leading-5 text-[#e4d9ed]">
-                  PTI généré{nbPTI > 1 ? "s" : ""}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-3xl font-semibold tabular-nums">
-                  {ptis.length}
-                </p>
-
-                <p className="mt-1 text-xs leading-5 text-[#e4d9ed]">
-                  PTI enregistré{ptis.length > 1 ? "s" : ""}
-                </p>
-              </div>
-
-            </div>
-
-            <div
-              className="mt-6 h-2.5 overflow-hidden rounded-full bg-white/20"
-              role="progressbar"
-              aria-label="Progression clinique"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(progression)}
-            >
-              <div
-                className="h-full rounded-full bg-[#dfd4ee] transition-all"
-                style={{ width: `${progression}%` }}
-              />
-            </div>
-
-            {nbPTI < 60 ? (
-              <p className="mt-3 text-sm leading-6 text-[#e4d9ed]">
-                Encore{" "}
-                <strong className="text-white">
-                  {prochainPalier - nbPTI}
-                </strong>{" "}
-                PTI pour atteindre le niveau{" "}
-                <strong className="text-white">
-                  {prochainNiveau}
-                </strong>
-                .
-              </p>
-            ) : (
-              <p className="mt-3 text-sm font-semibold text-[#e4d9ed]">
-                Niveau maximal atteint 👑
-              </p>
-            )}
-
-          </section>
-
-        </header>
-
-        {/* MESSAGE DE CHARGEMENT */}
-
-        {message && (
-          <div
-            role="status"
-            className="mt-6 rounded-2xl border border-[#ded4e1] bg-white p-5 text-sm text-[#64566d]"
+          <Link
+            href="/"
+            className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#684775]"
           >
-            {message}
-          </div>
-        )}
+            <ArrowLeft className="h-4 w-4" />
+            Retour à l&apos;accueil
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
-        {/* AUCUN PTI */}
+  // ===================================================
+  // INTERFACE PRINCIPALE
+  // ===================================================
 
-        {!message && ptis.length === 0 && (
-          <section className="mt-6 rounded-2xl border border-[#ded4e1] bg-white p-8 text-center sm:p-12">
+  return (
+    <main className="min-h-screen overflow-hidden bg-[#fbf9f6] text-[#33213e]">
+      <section className="relative mx-auto max-w-7xl px-4 py-8 md:px-8 md:py-14">
 
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e4d9ed] text-[#493056]">
-              <FileText className="h-7 w-7" />
-            </div>
+        {/* DÉCOR */}
 
-            <h2
-              className="mt-5 text-3xl font-medium"
-              style={{
-                fontFamily:
-                  "var(--font-repere-serif, Georgia), serif",
-              }}
-            >
-              Aucun PTI enregistré pour l’instant.
-            </h2>
 
-            <p className="mt-3 text-sm leading-6 text-[#64566d]">
-              Génère ton premier PTI pour commencer ton
-              historique.
-            </p>
 
-            <Link
-              href="/generer"
-              className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-[#33213e] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#60406f]"
-            >
-              Générer un PTI
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+        <div className="relative z-10">
 
-          </section>
-        )}
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-bold text-[#684775] hover:text-[#33213e]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Retour à l&apos;accueil
+          </Link>
 
-        {/* HISTORIQUE DES PTI */}
+          {/* ========================================= */}
+          {/* SECTION HERO */}
+          {/* ========================================= */}
 
-        {ptis.length > 0 && (
-          <section className="mt-10">
+          <section className="relative mt-6 overflow-hidden rounded-2xl bg-[#33213e] p-6 text-white md:p-10 xl:p-12">
 
-            <h2
-              className="text-4xl font-medium tracking-tight"
-              style={{
-                fontFamily:
-                  "var(--font-repere-serif, Georgia), serif",
-              }}
-            >
-              Mon historique
-            </h2>
 
-            <div className="mt-5 space-y-4">
 
-              {ptis.map((pti) => (
-                <article
-                  key={pti.id}
-                  className={`min-w-0 overflow-hidden rounded-2xl border p-5 sm:p-7 ${
-                    pti.is_favorite
-                      ? "border-[#c8b7cf] bg-[#f5eff7]"
-                      : "border-[#ded4e1] bg-white"
-                  }`}
-                >
+            <div className="relative grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
 
-                  {/* DATE ET FAVORIS */}
+              {/* TEXTE PRINCIPAL */}
 
-                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#f1e9f5]">
+                    <Crown className="h-4 w-4 text-amber-300" />
+                    Repère PTI Premium
+                  </span>
 
-                    <div className="min-w-0">
+                  {premium && (
+                    <span className="inline-flex items-center gap-2 rounded-full bg-emerald-400/15 px-3 py-2 text-xs font-bold text-emerald-200">
+                      <CheckCircle className="h-4 w-4" />
+                      Ton accès est actif
+                    </span>
+                  )}
+                </div>
 
-                      <p className="text-xs font-medium text-[#64566d] sm:text-sm">
-                        {new Date(
-                          pti.created_at
-                        ).toLocaleDateString("fr-CA", {
-                          day: "numeric",
-                          month: "long",
-                          year: "numeric",
-                        })}
+                <h1 className="mt-7 text-5xl font-medium leading-[0.98] tracking-tight sm:text-6xl xl:text-7xl" style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}>
+                  {premium ? (
+                    <>
+                      Ton potentiel.
+                      <span className="mt-2 block italic text-[#dfd4ee]">
+                        Sans limites.
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      Moins de stress.
+                      <span className="mt-2 block italic text-[#dfd4ee]">
+                        Plus de confiance.
+                      </span>
+                    </>
+                  )}
+                </h1>
 
-                        {" à "}
+                <p className="mt-6 max-w-xl text-base leading-8 text-[#f1e9f5] md:text-lg">
+                  {premium
+                    ? "Ton espace Premium est prêt. Retrouve tes outils pour pratiquer, approfondir tes connaissances et développer ton raisonnement clinique."
+                    : "Cours, laboratoires, examens, stages... La formation en soins infirmiers est exigeante. Retrouve enfin tes outils d'apprentissage au même endroit, pour avancer à ton rythme."}
+                </p>
 
-                        {new Date(
-                          pti.created_at
-                        ).toLocaleTimeString("fr-CA", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                <div className="mt-7 space-y-3">
+                  {[
+                    "Pratique ton raisonnement clinique sans limite.",
+                    "Révise les notions qui te donnent du fil à retordre.",
+                    "Manipule du matériel dans ton laboratoire virtuel.",
+                    "Prépare tes examens de calculs de médicaments.",
+                  ].map((texte) => (
+                    <div
+                      key={texte}
+                      className="flex items-start gap-3"
+                    >
+                      <CheckCircle className="mt-1 h-5 w-5 shrink-0 text-[#dfd4ee]" />
+
+                      <p className="text-sm font-medium leading-6 text-[#f1e9f5]">
+                        {texte}
                       </p>
-
-                      {pti.is_favorite && (
-                        <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#79558b]">
-                          <Star className="h-3.5 w-3.5 fill-[#79558b] text-[#79558b]" />
-                          Favori — épinglé en haut
-                        </p>
-                      )}
-
                     </div>
+                  ))}
+                </div>
 
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                  {premium ? (
+                    <Link
+                      href="/calculs"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-4 text-sm font-bold text-[#33213e] transition hover:bg-[#e4d9ed]"
+                    >
+                      <Calculator className="h-5 w-5" />
+                      Commencer à pratiquer
+                      <ArrowRight className="h-5 w-5" />
+                    </Link>
+                  ) : (
                     <button
                       type="button"
-                      onClick={() =>
-                        toggleFavori(pti.id, pti.is_favorite)
-                      }
-                      aria-pressed={Boolean(pti.is_favorite)}
-                      className={`inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition sm:w-auto ${
-                        pti.is_favorite
-                          ? "bg-[#e4d9ed] text-[#493056] hover:bg-[#dfd4ee]"
-                          : "border border-[#ded4e1] bg-white text-[#493056] hover:bg-[#f2ecf5]"
-                      }`}
+                      onClick={allerAuPrix}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-4 text-sm font-bold text-[#33213e] transition hover:-translate-y-0.5 hover:bg-[#e4d9ed]"
                     >
-                      <Star
-                        className={`h-4 w-4 ${
-                          pti.is_favorite
-                            ? "fill-[#79558b] text-[#79558b]"
-                            : "text-[#79558b]"
-                        }`}
-                      />
-
-                      Favori
+                      <Crown className="h-5 w-5 text-amber-500" />
+                      Je découvre Premium
+                      <ArrowRight className="h-5 w-5" />
                     </button>
+                  )}
 
-                  </div>
+                  {!connecte && (
+                    <Link
+                      href="/login"
+                      className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-6 py-4 text-sm font-bold text-white transition hover:bg-white/10"
+                    >
+                      J&apos;ai déjà un compte
+                    </Link>
+                  )}
+                </div>
 
-                  {/* SITUATION CLINIQUE */}
+                {!premium && (
+                  <p className="mt-4 text-xs text-[#e4d9ed]">
+                    Un seul abonnement. Tous les outils Premium.
+                  </p>
+                )}
+              </div>
 
-                  <div className="mt-5">
+              {/* CARTE TARIFAIRE */}
 
-                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#765383]">
-                      Situation
+              <div
+                id="abonnement"
+                className="scroll-mt-28 min-w-0 rounded-2xl bg-white p-6 text-[#33213e] md:p-8"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className={titreSection}>
+                      Repère PTI Premium
                     </p>
 
-                    <h3 className="mt-2 break-words text-base font-semibold leading-7 sm:text-lg">
-                      {pti.situation}
-                    </h3>
-
+                    <h2 className="mt-2 text-2xl font-bold">
+                      {premium
+                        ? "Ton abonnement"
+                        : "L'accès complet"}
+                    </h2>
                   </div>
 
-                  {/* CONTENU DU PTI */}
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#e4d9ed]">
+                    <Crown className="h-7 w-7 text-[#493056]" />
+                  </div>
+                </div>
 
-                  <details className="mt-5 overflow-hidden rounded-xl border border-[#ded4e1] bg-[#fbf9f6]">
+                {premium ? (
+                  <div className="mt-6 rounded-xl bg-emerald-50 p-5">
+                    <p className="flex items-center gap-2 font-bold text-emerald-800">
+                      <CheckCircle className="h-6 w-6" />
+                      Abonnement actif
+                    </p>
 
-                    <summary className="cursor-pointer px-4 py-4 text-sm font-semibold text-[#493056] transition hover:bg-[#f2ecf5]">
-                      Ouvrir le PTI
-                    </summary>
+                    <p className="mt-3 text-sm leading-6 text-emerald-700">
+                      Toutes les fonctionnalités Premium sont
+                      accessibles dans ton espace.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="mt-6 rounded-xl bg-[#dfd4ee] p-5">
+                    <div className="flex flex-wrap items-end gap-2">
+                      <p className="text-5xl font-medium tabular-nums leading-none tracking-tight text-[#33213e] sm:text-6xl" style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}>
+                        2,99 $
+                      </p>
 
-                    <div className="whitespace-pre-wrap break-words border-t border-[#ded4e1] bg-white px-4 py-5 text-sm leading-7 text-[#493056] sm:p-6">
-                      {pti.resultat}
+                      <p className="pb-1 text-sm font-bold text-[#6d6073]">
+                        / mois
+                      </p>
                     </div>
 
-                  </details>
+                    <p className="mt-3 text-sm leading-6 text-[#64566d]">
+                      Un petit investissement dans ta formation.
+                    </p>
+                  </div>
+                )}
 
-                  {/* SUPPRESSION */}
+                <div className="mt-6 space-y-3">
+                  {[
+                    "PTI et quiz illimités",
+                    "Quiz par spécialité",
+                    "Cas cliniques complexes",
+                    "Export PDF professionnel",
+                    "Repère Calculs au complet",
+                    "Mode examen personnalisé",
+                    "Cinq ateliers de simulation",
+                    "Historique complet",
+                  ].map((texte) => (
+                    <div
+                      key={texte}
+                      className="flex items-center gap-3"
+                    >
+                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e4d9ed]">
+                        <Check className="h-4 w-4 text-[#493056]" />
+                      </div>
 
-                  <div className="mt-5 flex justify-end">
+                      <p className="text-sm font-semibold text-[#493056]">
+                        {texte}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {premium ? (
+                  <div className="mt-7 space-y-3">
+                    <button
+                      type="button"
+                      onClick={ouvrirPortailAbonnement}
+                      disabled={chargementPortail}
+                      className={`${boutonPrincipal} w-full`}
+                    >
+                      {chargementPortail ? (
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                      ) : (
+                        <Settings className="h-5 w-5" />
+                      )}
+
+                      {chargementPortail
+                        ? "Ouverture du portail..."
+                        : "Gérer mon abonnement"}
+                    </button>
 
                     <button
                       type="button"
-                      onClick={() => supprimerPTI(pti.id)}
-                      className="inline-flex items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50"
+                      onClick={ouvrirPortailAbonnement}
+                      disabled={chargementPortail}
+                      className="flex w-full items-center justify-center gap-2 rounded-full border border-red-100 bg-red-50 px-5 py-3 text-sm font-bold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
                     >
-                      <Trash2 className="h-4 w-4" />
-                      Supprimer
+                      <XCircle className="h-4 w-4" />
+                      Annuler mon abonnement
                     </button>
 
+                    <p className="text-center text-xs leading-5 text-[#78697f]">
+                      Gestion des paiements et annulation
+                      directement dans Stripe.
+                    </p>
                   </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={ouvrirCheckout}
+                    disabled={chargement}
+                    className={`${boutonPrincipal} mt-7 w-full`}
+                  >
+                    {chargement ? (
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    ) : (
+                      <Crown className="h-5 w-5 text-amber-300" />
+                    )}
 
-                </article>
-              ))}
+                    {chargement
+                      ? "Ouverture du paiement..."
+                      : "Je passe Premium"}
+
+                    {!chargement && (
+                      <ArrowRight className="h-5 w-5" />
+                    )}
+                  </button>
+                )}
+
+                <MessageErreur message={messageErreur} />
+
+                <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-[#6d6073]">
+                  <Lock className="h-3 w-3 shrink-0" />
+                  Paiement sécurisé par Stripe
+                </p>
+
+                {!premium && (
+                  <p className="mt-2 text-center text-xs text-[#6d6073]">
+                    Abonnement mensuel, annulable en tout temps.
+                  </p>
+                )}
+
+                <button
+                  type="button"
+                  onClick={actualiser}
+                  className="mt-4 flex w-full items-center justify-center gap-1 text-xs font-bold text-[#684775] hover:underline"
+                >
+                  <RefreshCw className="h-3 w-3" />
+                  Actualiser mon statut
+                </button>
+              </div>
 
             </div>
-
           </section>
-        )}
 
-      </div>
+          {/* ========================================= */}
+          {/* CHIFFRES CLÉS */}
+          {/* ========================================= */}
+
+          <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[
+              {
+                valeur: "∞",
+                titre: "PTI et quiz",
+                icon: Infinity,
+              },
+              {
+                valeur: "4",
+                titre: "Niveaux de calculs",
+                icon: GraduationCap,
+              },
+              {
+                valeur: "5",
+                titre: "Ateliers virtuels",
+                icon: FlaskConical,
+              },
+              {
+                valeur: "10–30",
+                titre: "Questions par examen",
+                icon: ClipboardCheck,
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <div
+                  key={item.titre}
+                  className="rounded-xl border border-[#ded4e1] bg-white p-5 text-center md:p-7"
+                >
+                  <Icon className="mx-auto h-6 w-6 text-[#684775]" />
+
+                  <p className="mt-3 text-3xl font-bold text-[#493056] md:text-4xl">
+                    {item.valeur}
+                  </p>
+
+                  <p className="mt-2 text-xs font-semibold text-[#6d6073]">
+                    {item.titre}
+                  </p>
+                </div>
+              );
+            })}
+          </section>
+
+          {/* ========================================= */}
+          {/* REPÈRE CALCULS EN VEDETTE */}
+          {/* ========================================= */}
+
+          <section className="mt-14 md:mt-20">
+            <div className="mx-auto max-w-3xl text-center">
+
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#f1dfe2] px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#854557]">
+                <Sparkles className="h-4 w-4" />
+                Nouveauté Premium
+              </span>
+
+              <h2 className="mt-5 text-4xl font-medium tracking-tight text-[#33213e] md:text-5xl" style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}>
+                Repère{" "}
+                <span className="italic text-[#684775]">
+                  Calculs
+                </span>
+              </h2>
+
+              <p className="mt-5 text-base leading-8 text-[#64566d] md:text-lg">
+                Et si pratiquer tes calculs de médicaments devenait
+                enfin quelque chose que tu as envie de faire ?
+              </p>
+
+              <p className="mt-3 text-sm leading-7 text-[#6d6073]">
+                Pas seulement une banque de questions.
+                Un véritable espace pour apprendre, manipuler,
+                recommencer et gagner en confiance.
+              </p>
+            </div>
+
+            {/* PRÉSENTATION DES TROIS MODES */}
+
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              {outilsCalculs.map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <div
+                    key={item.titre}
+                    className="group flex flex-col rounded-2xl border border-[#ded4e1] bg-white p-6 transition duration-300 hover:border-[#b49fbf]"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div
+                        className={`flex h-14 w-14 items-center justify-center rounded-2xl ${item.couleur}`}
+                      >
+                        <Icon className="h-7 w-7" />
+                      </div>
+
+                      <Crown className="h-5 w-5 text-amber-500" />
+                    </div>
+
+                    <h3 className="mt-5 text-xl font-bold text-[#33213e]">
+                      {item.titre}
+                    </h3>
+
+                    <p className="mt-3 flex-1 text-sm leading-7 text-[#6d6073]">
+                      {item.description}
+                    </p>
+
+                    <Link
+                      href={item.href}
+                      className="mt-6 flex items-center justify-between rounded-2xl bg-[#f2ecf5] px-4 py-3 text-sm font-bold text-[#493056] transition hover:bg-[#e4d9ed]"
+                    >
+                      {premium
+                        ? "Commencer"
+                        : "Découvrir l'outil"}
+
+                      <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* LABORATOIRE VIRTUEL */}
+
+            <div className="mt-6 rounded-2xl border border-[#ded4e1] bg-[#dfd4ee] p-5 md:p-9">
+              <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+
+                <div>
+                  <p className={titreSection}>
+                    Une autre façon d&apos;apprendre
+                  </p>
+
+                  <h3 className="mt-4 text-3xl font-medium leading-tight text-[#33213e] md:text-4xl" style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}>
+                    Ton laboratoire.
+                    <span className="mt-1 block text-[#684775]">
+                      Même dans ton salon.
+                    </span>
+                  </h3>
+
+                  <p className="mt-5 text-sm leading-7 text-[#64566d]">
+                    Les soins infirmiers, ça ne s&apos;apprend pas
+                    uniquement en lisant des notes de cours.
+                  </p>
+
+                  <p className="mt-3 text-sm leading-7 text-[#64566d]">
+                    Dans ton laboratoire virtuel, observe les
+                    graduations, lis les étiquettes de médicaments,
+                    prépare des seringues et programme des pompes.
+                    Tu peux te tromper, comprendre et recommencer,
+                    sans la pression d&apos;être en stage.
+                  </p>
+
+                  <div className="mt-6 space-y-3">
+                    {ateliers.map((item) => {
+                      const Icon = item.icon;
+
+                      return (
+                        <div
+                          key={item.titre}
+                          className="flex items-center gap-3 rounded-2xl bg-white p-3"
+                        >
+                          <div
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.couleur}`}
+                          >
+                            <Icon className="h-5 w-5" />
+                          </div>
+
+                          <div>
+                            <p className="text-sm font-bold text-[#33213e]">
+                              {item.titre}
+                            </p>
+
+                            <p className="mt-1 text-xs leading-5 text-[#6d6073]">
+                              {item.description}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <Link
+                    href="/calculs/simulateur"
+                    className={`${boutonPrincipal} mt-6`}
+                  >
+                    <FlaskConical className="h-5 w-5" />
+                    Découvrir le laboratoire
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+
+                <IllustrationLaboratoire />
+
+              </div>
+            </div>
+
+            {/* DÉMONSTRATION INTERACTIVE */}
+
+            <div className="mt-6 grid items-center gap-6 rounded-2xl border border-[#ded4e1] bg-white p-5 md:p-9 lg:grid-cols-2">
+
+              <ApercuSeringue />
+
+              <div>
+                <p className={titreSection}>
+                  Essaie par toi-même
+                </p>
+
+                <h3 className="mt-4 text-3xl font-medium tracking-tight text-[#33213e]" style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}>
+                  Regarder, c&apos;est bien.
+                  <span className="block text-[#684775]">
+                    Manipuler, c&apos;est encore mieux.
+                  </span>
+                </h3>
+
+                <p className="mt-4 text-sm leading-7 text-[#64566d]">
+                  Déplace le piston de cette seringue de
+                  démonstration et observe le volume changer.
+                </p>
+
+                <p className="mt-3 text-sm leading-7 text-[#64566d]">
+                  Dans la version complète, tu pourras choisir
+                  différentes capacités de seringues, zoomer sur les
+                  graduations et réaliser des exercices à partir de
+                  prescriptions simulées.
+                </p>
+
+                {premium ? (
+                  <Link
+                    href="/calculs/simulateur"
+                    className={`${boutonPrincipal} mt-6`}
+                  >
+                    Accéder au simulateur
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={allerAuPrix}
+                    className={`${boutonPrincipal} mt-6`}
+                  >
+                    <Crown className="h-5 w-5 text-amber-300" />
+                    Débloquer tous les ateliers
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* ========================================= */}
+          {/* CAS CLINIQUES COMPLEXES */}
+          {/* ========================================= */}
+
+          <section className="relative mt-14 overflow-hidden rounded-2xl bg-[#33213e] p-6 text-white md:mt-20 md:p-10">
+
+
+            <div className="relative grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#e4d9ed]">
+                  <Brain className="h-4 w-4" />
+                  Défi clinique
+                </span>
+
+                <h2 className="mt-5 text-3xl font-medium leading-tight md:text-4xl" style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}>
+                  Prête à aller plus loin qu&apos;une simple règle de trois ?
+                </h2>
+
+                <p className="mt-5 text-sm leading-7 text-[#e4d9ed]">
+                  Travaille des situations inspirées des réalités
+                  infirmières. Analyse les données, effectue les
+                  conversions et combine plusieurs étapes de calcul.
+                </p>
+
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {[
+                    "Pédiatrie",
+                    "Néonatalogie",
+                    "Reconstitution",
+                    "Dilutions",
+                    "Héparine",
+                    "Perfusions complexes",
+                    "Soins critiques",
+                    "Doses maximales",
+                  ].map((texte) => (
+                    <span
+                      key={texte}
+                      className="rounded-full border border-white/10 bg-white/10 px-3 py-2 text-xs font-bold text-[#f1e9f5]"
+                    >
+                      {texte}
+                    </span>
+                  ))}
+                </div>
+
+                <Link
+                  href="/calculs/examen"
+                  className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-6 py-4 text-sm font-bold text-[#33213e] transition hover:bg-[#e4d9ed]"
+                >
+                  Explorer le mode examen
+                  <ArrowRight className="h-5 w-5" />
+                </Link>
+              </div>
+
+              {/* APERÇU D'UNE QUESTION */}
+
+              <div className="rounded-2xl bg-white p-5 text-[#33213e] md:p-7">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="rounded-full bg-[#f1dfe2] px-3 py-2 text-[10px] font-bold uppercase text-[#854557]">
+                    Niveau expert
+                  </span>
+
+                  <span className="flex items-center gap-2 text-xs font-bold text-[#684775]">
+                    <Clock className="h-4 w-4" />
+                    18:42
+                  </span>
+                </div>
+
+                <p className="mt-5 text-xs font-bold uppercase tracking-widest text-[#684775]">
+                  Aperçu d&apos;une situation clinique
+                </p>
+
+                <h3 className="mt-3 text-xl font-bold">
+                  Une perfusion à plusieurs étapes
+                </h3>
+
+                <p className="mt-4 text-sm leading-7 text-[#64566d]">
+                  Dans une situation simulée, tu dois calculer
+                  une dose selon le poids, convertir les unités,
+                  déterminer la concentration disponible et
+                  calculer le débit de la pompe.
+                </p>
+
+                <div className="mt-5 rounded-2xl bg-[#f2ecf5] p-4">
+                  <p className="text-xs font-bold text-[#684775]">
+                    Compétences évaluées
+                  </p>
+
+                  <div className="mt-3 space-y-2">
+                    {[
+                      "Conversions multiples",
+                      "Calcul de concentration",
+                      "Posologie selon le poids",
+                      "Calcul du débit volumique",
+                    ].map((texte) => (
+                      <p
+                        key={texte}
+                        className="flex items-center gap-2 text-xs font-semibold text-[#64566d]"
+                      >
+                        <CheckCircle className="h-4 w-4 text-[#79558b]" />
+                        {texte}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between text-xs font-bold text-[#6d6073]">
+                  <span>Progression illustrée</span>
+                  <span>12 / 20</span>
+                </div>
+
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e4d9ed]">
+                  <div className="h-full w-[60%] rounded-full bg-[#79558b]" />
+                </div>
+
+                <p className="mt-3 text-center text-[10px] text-[#78697f]">
+                  Exemple d&apos;interface, non évalué.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* ========================================= */}
+          {/* AUTRES FONCTIONNALITÉS PREMIUM */}
+          {/* ========================================= */}
+
+          <section className="mt-14 md:mt-20">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className={titreSection}>
+                Bien plus que des calculs
+              </p>
+
+              <h2 className="mt-4 text-3xl font-medium tracking-tight text-[#33213e] md:text-4xl" style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}>
+                Une session. Un abonnement.
+                <span className="block text-[#684775]">
+                  Tous tes outils.
+                </span>
+              </h2>
+
+              <p className="mt-4 text-sm leading-7 text-[#6d6073] md:text-base">
+                Que tu sois en train de préparer un PTI, de réviser
+                une pathologie ou d&apos;étudier pour un examen,
+                Repère PTI t&apos;accompagne dans ton apprentissage.
+              </p>
+            </div>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {fonctionnalites.map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <div
+                    key={item.titre}
+                    className="rounded-2xl border border-[#ded4e1] bg-white p-6"
+                  >
+                    <div
+                      className={`flex h-14 w-14 items-center justify-center rounded-2xl ${item.couleur}`}
+                    >
+                      <Icon className="h-7 w-7" />
+                    </div>
+
+                    <p className="mt-5 text-[10px] font-bold uppercase tracking-widest text-[#78697f]">
+                      {item.etiquette}
+                    </p>
+
+                    <h3 className="mt-2 text-xl font-bold text-[#33213e]">
+                      {item.titre}
+                    </h3>
+
+                    <p className="mt-3 text-sm leading-7 text-[#6d6073]">
+                      {item.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* ========================================= */}
+          {/* ESPACE MEMBRE PREMIUM */}
+          {/* ========================================= */}
+
+          {premium && (
+            <section className="mt-14 rounded-2xl border border-[#ded4e1] bg-white p-6 md:mt-20 md:p-9">
+              <div className="flex items-start gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#e4d9ed]">
+                  <Trophy className="h-7 w-7 text-[#493056]" />
+                </div>
+
+                <div>
+                  <p className={titreSection}>
+                    Ton espace membre
+                  </p>
+
+                  <h2 className="mt-2 text-2xl font-bold">
+                    Qu&apos;est-ce qu&apos;on pratique aujourd&apos;hui ?
+                  </h2>
+                </div>
+              </div>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {[
+                  {
+                    titre: "Générer un PTI",
+                    href: "/generer",
+                    icon: FileText,
+                  },
+                  {
+                    titre: "Pratiquer mes calculs",
+                    href: "/calculs",
+                    icon: Calculator,
+                  },
+                  {
+                    titre: "Commencer un examen",
+                    href: "/calculs/examen",
+                    icon: ClipboardCheck,
+                  },
+                  {
+                    titre: "Entrer dans le laboratoire",
+                    href: "/calculs/simulateur",
+                    icon: FlaskConical,
+                  },
+                ].map((item) => {
+                  const Icon = item.icon;
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="flex items-center gap-3 rounded-2xl border border-[#ded4e1] bg-[#f2ecf5] p-4 font-bold text-[#493056] transition hover:bg-[#e4d9ed]"
+                    >
+                      <Icon className="h-5 w-5 shrink-0" />
+
+                      <span className="flex-1">
+                        {item.titre}
+                      </span>
+
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* ========================================= */}
+          {/* COMPARAISON GRATUIT / PREMIUM */}
+          {/* ========================================= */}
+
+          {!premium && (
+            <section className="mt-14 md:mt-20">
+              <div className="mx-auto max-w-3xl text-center">
+                <p className={titreSection}>
+                  Compare les accès
+                </p>
+
+                <h2 className="mt-4 text-3xl font-medium tracking-tight text-[#33213e] md:text-4xl" style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}>
+                  Pourquoi passer Premium ?
+                </h2>
+
+                <p className="mt-4 text-sm leading-7 text-[#6d6073]">
+                  Découvre ce qui est inclus dans chaque formule.
+                  Pas besoin de plusieurs abonnements pour profiter
+                  de tous nos outils Premium.
+                </p>
+              </div>
+
+              <div className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border border-[#ded4e1] bg-white">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[340px] border-collapse text-left">
+                    <thead>
+                      <tr>
+                        <th
+                          scope="col"
+                          className="bg-[#f6f3f0] p-4 text-xs font-bold uppercase tracking-wide text-[#6d6073] sm:p-6"
+                        >
+                          Fonctionnalités
+                        </th>
+
+                        <th
+                          scope="col"
+                          className="w-[24%] bg-[#f6f3f0] p-3 text-center sm:p-6"
+                        >
+                          <p className="text-sm font-bold text-[#493056]">
+                            Gratuit
+                          </p>
+
+                          <p className="mt-1 text-xs text-[#78697f]">
+                            0 $
+                          </p>
+                        </th>
+
+                        <th
+                          scope="col"
+                          className="w-[27%] bg-[#33213e] p-3 text-center text-white sm:p-6"
+                        >
+                          <Crown className="mx-auto mb-2 h-5 w-5 text-amber-300" />
+
+                          <p className="text-sm font-bold">
+                            Premium
+                          </p>
+
+                          <p className="mt-1 text-xs text-[#e4d9ed]">
+                            2,99 $ / mois
+                          </p>
+                        </th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {comparatif.map((item) => (
+                        <tr
+                          key={item.titre}
+                          className="border-t border-[#e8dfe9]"
+                        >
+                          <th
+                            scope="row"
+                            className="p-3 text-xs font-semibold text-[#493056] sm:p-5 sm:text-sm"
+                          >
+                            {item.titre}
+                          </th>
+
+                          <td className="p-3 text-center text-xs text-[#6d6073] sm:text-sm">
+                            {item.gratuit === true ? (
+                              <Check
+                                className="mx-auto h-5 w-5 text-emerald-600"
+                                aria-label="Inclus"
+                              />
+                            ) : item.gratuit === false ? (
+                              <span aria-label="Non inclus">—</span>
+                            ) : (
+                              item.gratuit
+                            )}
+                          </td>
+
+                          <td className="bg-[#f2ecf5] p-3 text-center text-xs font-bold text-[#493056] sm:text-sm">
+                            {item.premium === true ? (
+                              <CheckCircle
+                                className="mx-auto h-5 w-5 text-[#684775]"
+                                aria-label="Inclus"
+                              />
+                            ) : (
+                              item.premium
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="border-t border-[#ded4e1] p-5 text-center">
+                  <button
+                    type="button"
+                    onClick={allerAuPrix}
+                    className={boutonPrincipal}
+                  >
+                    <Crown className="h-5 w-5 text-amber-300" />
+                    Je choisis Premium
+                    <ArrowRight className="h-5 w-5" />
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* ========================================= */}
+          {/* COMMENT UTILISER REPÈRE PTI */}
+          {/* ========================================= */}
+
+          <section className="mt-14 md:mt-20">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className={titreSection}>
+                Ton compagnon de session
+              </p>
+
+              <h2 className="mt-4 text-3xl font-medium tracking-tight text-[#33213e] md:text-4xl" style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}>
+                À chaque moment de ta formation.
+              </h2>
+            </div>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  moment: "Avant tes cours",
+                  titre: "Prépare-toi",
+                  description:
+                    "Révise une notion, une pathologie ou une spécialité à l'aide des quiz.",
+                  icon: BookOpen,
+                  couleur: "bg-[#e8e8f2] text-[#544e70]",
+                },
+                {
+                  moment: "Avant tes laboratoires",
+                  titre: "Manipule",
+                  description:
+                    "Entraîne-toi avec les seringues, les perfusions et les dilutions virtuelles.",
+                  icon: Syringe,
+                  couleur: "bg-[#f1dfe2] text-[#854557]",
+                },
+                {
+                  moment: "Avant tes examens",
+                  titre: "Teste-toi",
+                  description:
+                    "Évalue tes connaissances et identifie les notions que tu maîtrises moins.",
+                  icon: ClipboardCheck,
+                  couleur: "bg-[#e4d9ed] text-[#684775]",
+                },
+                {
+                  moment: "Pendant tes stages",
+                  titre: "Développe ta réflexion",
+                  description:
+                    "Travaille ton raisonnement clinique et la structure de tes PTI.",
+                  icon: Stethoscope,
+                  couleur: "bg-emerald-100 text-emerald-700",
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <div key={item.moment} className={carte}>
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-2xl ${item.couleur}`}
+                    >
+                      <Icon className="h-6 w-6" />
+                    </div>
+
+                    <p className="mt-4 text-xs font-bold text-[#78697f]">
+                      {item.moment}
+                    </p>
+
+                    <h3 className="mt-2 text-lg font-bold text-[#33213e]">
+                      {item.titre}
+                    </h3>
+
+                    <p className="mt-3 text-xs leading-6 text-[#6d6073]">
+                      {item.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* ========================================= */}
+          {/* MOT DE LA CRÉATRICE */}
+          {/* ========================================= */}
+
+          <section className="mt-14 rounded-2xl border border-[#ded4e1] bg-[#f2ecf5] p-7 md:mt-20 md:p-12">
+            <div className="mx-auto max-w-3xl text-center">
+
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-xl bg-white text-[#925064]">
+                <Heart className="h-8 w-8" />
+              </div>
+
+              <p className={`${titreSection} mt-6`}>
+                Derrière Repère PTI
+              </p>
+
+              <h2 className="mt-4 text-3xl font-medium leading-tight tracking-tight text-[#33213e] md:text-4xl" style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}>
+                Créé par une infirmière.
+                <span className="mt-1 block text-[#684775]">
+                  Pensé pour les étudiantes.
+                </span>
+              </h2>
+
+              <p className="mt-6 text-base leading-8 text-[#64566d]">
+                Je sais à quel point les études en soins infirmiers
+                peuvent être exigeantes. Les examens, les calculs
+                de médicaments, les PTI, les préparations de stage...
+                et cette impression de toujours avoir quelque chose
+                à étudier.
+              </p>
+
+              <p className="mt-4 text-base leading-8 text-[#64566d]">
+                J&apos;ai créé Repère PTI pour rendre l&apos;apprentissage
+                un peu plus accessible, un peu moins intimidant
+                et surtout, plus concret.
+              </p>
+
+              <p className="mt-4 text-base leading-8 text-[#64566d]">
+                Mon objectif n&apos;est pas de faire le travail à ta place,
+                mais de te donner des outils pour comprendre,
+                pratiquer et devenir de plus en plus autonome
+                dans ton raisonnement.
+              </p>
+
+              <div className="mt-7 inline-flex items-center gap-3 rounded-full bg-white px-5 py-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e4d9ed]">
+                  <Stethoscope className="h-5 w-5 text-[#493056]" />
+                </div>
+
+                <div className="text-left">
+                  <p className="text-xs font-bold text-[#33213e]">
+                    La créatrice de Repère PTI
+                  </p>
+
+                  <p className="text-[10px] text-[#6d6073]">
+                    Infirmière clinicienne
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* ========================================= */}
+          {/* DERNIER APPEL À L'ACTION */}
+          {/* ========================================= */}
+
+          {!premium && (
+            <section className="relative mt-14 overflow-hidden rounded-2xl bg-[#33213e] p-7 text-center text-white md:mt-20 md:p-12">
+
+
+
+              <div className="relative mx-auto max-w-3xl">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-xl border border-white/10 bg-white/10">
+                  <Crown className="h-9 w-9 text-amber-300" />
+                </div>
+
+                <h2 className="mt-6 text-3xl font-medium tracking-tight md:text-5xl" style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}>
+                  Investis dans ta confiance.
+                </h2>
+
+                <p className="mt-5 text-sm leading-7 text-[#f1e9f5] md:text-base">
+                  Pour tes prochains examens. Pour tes prochains
+                  stages. Pour la future infirmière que tu deviens.
+                </p>
+
+                <div className="mt-7 flex items-end justify-center gap-2">
+                  <p className="text-6xl font-medium tabular-nums leading-none tracking-tight" style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}>
+                    2,99 $
+                  </p>
+
+                  <p className="pb-2 text-sm font-bold text-[#dfd4ee]">
+                    / mois
+                  </p>
+                </div>
+
+                <p className="mt-3 text-sm text-[#e4d9ed]">
+                  Tous les outils Premium, dans un seul abonnement.
+                </p>
+
+                <button
+                  type="button"
+                  disabled={chargement}
+                  onClick={ouvrirCheckout}
+                  className="mt-8 inline-flex items-center justify-center gap-3 rounded-full bg-white px-8 py-4 text-sm font-bold text-[#33213e] transition hover:-translate-y-0.5 hover:bg-[#e4d9ed] disabled:opacity-50"
+                >
+                  {chargement ? (
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-5 w-5" />
+                  )}
+
+                  {chargement
+                    ? "Ouverture du paiement..."
+                    : "Je débloque mon potentiel"}
+
+                  {!chargement && (
+                    <ArrowRight className="h-5 w-5" />
+                  )}
+                </button>
+
+                <MessageErreur message={messageErreur} />
+
+                <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-[#e4d9ed]">
+                  <span className="flex items-center gap-2">
+                    <ShieldCheck className="h-4 w-4" />
+                    Paiement sécurisé
+                  </span>
+
+                  <span className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4" />
+                    Annulable en tout temps
+                  </span>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* ========================================= */}
+          {/* FAQ */}
+          {/* ========================================= */}
+
+          <section className="mx-auto mt-14 max-w-3xl md:mt-20">
+            <div className="text-center">
+              <p className={titreSection}>
+                Tout ce que tu dois savoir
+              </p>
+
+              <h2 className="mt-4 text-3xl font-medium tracking-tight text-[#33213e]" style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}>
+                Encore quelques questions ?
+              </h2>
+            </div>
+
+            <div className="mt-7 space-y-3">
+              {questionsFrequentes.map((item) => (
+                <details
+                  key={item.question}
+                  className="group rounded-2xl border border-[#ded4e1] bg-white p-5 transition hover:border-[#b49fbf]"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#33213e]">
+                    {item.question}
+
+                    <Plus className="h-5 w-5 shrink-0 text-[#684775] transition group-open:rotate-45" />
+                  </summary>
+
+                  <p className="mt-4 text-sm leading-7 text-[#64566d]">
+                    {item.reponse}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          {/* ========================================= */}
+          {/* AVERTISSEMENT PÉDAGOGIQUE */}
+          {/* ========================================= */}
+
+          <section className="mt-12 rounded-xl border border-[#ded4e1] bg-[#f2ecf5] p-5 md:p-6">
+            <div className="flex items-start gap-3">
+              <ShieldCheck className="h-6 w-6 shrink-0 text-[#684775]" />
+
+              <div>
+                <p className="font-bold text-[#493056]">
+                  Conçu pour apprendre.
+                </p>
+
+                <p className="mt-2 text-xs leading-6 text-[#64566d]">
+                  Repère PTI est un outil éducatif indépendant
+                  destiné à soutenir l&apos;apprentissage en soins
+                  infirmiers. Les prescriptions et les situations
+                  cliniques utilisées dans les exercices sont simulées.
+                  L&apos;outil ne remplace pas le jugement clinique,
+                  les monographies, les protocoles, les politiques
+                  locales ni l&apos;encadrement pédagogique.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <footer className="py-8 text-center">
+            <p className="flex items-center justify-center gap-2 text-xs font-bold text-[#765383]">
+              <Heart className="h-3 w-3" />
+              Pensé avec soin, pour les soins infirmiers.
+            </p>
+          </footer>
+
+        </div>
+      </section>
     </main>
   );
 }

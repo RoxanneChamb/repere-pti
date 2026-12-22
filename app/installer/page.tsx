@@ -1,189 +1,385 @@
-import Navbar from "@/components/Navbar";
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "@/lib/supabaseClient";
 import {
-  Apple,
-  Smartphone,
-  Share,
-  PlusSquare,
-  CheckCircle,
-  Sparkles,
+  ClipboardList,
+  Star,
+  Trash2,
+  FileText,
+  ArrowRight,
+  LogOut,
 } from "lucide-react";
 
-export default function InstallerPage() {
+export default function MesPTIPage() {
+  const [ptis, setPtis] = useState<any[]>([]);
+  const [message, setMessage] = useState("Chargement...");
+  const [nbPTI, setNbPTI] = useState(0);
+  const [email, setEmail] = useState("");
+
+  let niveau = "🌱 Junior";
+  let prochainPalier = 15;
+  let prochainNiveau = "Intermédiaire";
+
+  if (nbPTI >= 15 && nbPTI < 30) {
+    niveau = "🌸 Intermédiaire";
+    prochainPalier = 30;
+    prochainNiveau = "Sénior";
+  } else if (nbPTI >= 30 && nbPTI < 60) {
+    niveau = "⭐ Infirmière sénior";
+    prochainPalier = 60;
+    prochainNiveau = "Experte clinique";
+  } else if (nbPTI >= 60) {
+    niveau = "👑 Experte clinique";
+  }
+
+  const progression =
+    nbPTI >= 60 ? 100 : Math.min((nbPTI / prochainPalier) * 100, 100);
+
+  const trierPTI = (liste: any[]) => {
+    return [...liste].sort((a, b) => {
+      if (a.is_favorite && !b.is_favorite) return -1;
+      if (!a.is_favorite && b.is_favorite) return 1;
+
+      return (
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+    });
+  };
+
+  const chargerPTI = async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      setMessage("Tu dois être connectée.");
+      return;
+    }
+
+    setEmail(user.email || "");
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("pti_count")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    setNbPTI(profile?.pti_count || 0);
+
+    const { data, error } = await supabase
+      .from("ptis")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      setMessage(error.message);
+      return;
+    }
+
+    setPtis(trierPTI(data || []));
+    setMessage("");
+  };
+
+  useEffect(() => {
+    chargerPTI();
+  }, []);
+
+  const toggleFavori = async (id: string, valeurActuelle: boolean) => {
+    const { error } = await supabase
+      .from("ptis")
+      .update({ is_favorite: !valeurActuelle })
+      .eq("id", id);
+
+    if (error) {
+      alert("Erreur : " + error.message);
+      return;
+    }
+
+    setPtis((anciensPTI) =>
+      trierPTI(
+        anciensPTI.map((pti) =>
+          pti.id === id ? { ...pti, is_favorite: !valeurActuelle } : pti
+        )
+      )
+    );
+  };
+
+  const supprimerPTI = async (id: string) => {
+    const confirmation = confirm("Supprimer ce PTI?");
+    if (!confirmation) return;
+
+    const { error } = await supabase.from("ptis").delete().eq("id", id);
+
+    if (error) {
+      alert("Erreur : " + error.message);
+      return;
+    }
+
+    setPtis((anciensPTI) => anciensPTI.filter((pti) => pti.id !== id));
+  };
+
+  const deconnexion = async () => {
+    await supabase.auth.signOut();
+    window.location.href = "/login";
+  };
+
   return (
-    <main className="min-h-screen bg-gradient-to-br from-violet-50 via-pink-50 to-white text-slate-900">
-      <Navbar />
+    <main className="min-h-screen bg-[#fbf9f6] text-[#33213e]">
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pb-24">
 
-      <section className="mx-auto max-w-5xl px-4 py-8 md:px-8 md:py-14">
-        <a href="/" className="text-sm font-semibold text-violet-600">
-          ← Retour à l'accueil
-        </a>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="text-sm font-semibold text-[#765383] underline-offset-4 hover:underline"
+          >
+            ← Retour à l’accueil
+          </Link>
 
-        <div className="mt-8 rounded-[32px] bg-white/85 p-6 shadow-xl backdrop-blur md:p-10">
-          <div className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-4 py-2 text-xs font-bold text-violet-700 md:text-sm">
-            <Smartphone className="h-4 w-4" />
-            Installer Repère PTI sur ton téléphone
+          <button
+            type="button"
+            onClick={deconnexion}
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#ded4e1] bg-white px-4 py-2.5 text-sm font-semibold text-[#493056] transition hover:bg-[#f2ecf5]"
+          >
+            <LogOut className="h-4 w-4" />
+            Me déconnecter
+          </button>
+        </div>
+
+        {/* EN-TÊTE */}
+
+        <header className="mt-6 grid overflow-hidden rounded-2xl lg:grid-cols-[1.25fr_0.75fr]">
+          <div className="flex flex-col justify-center bg-[#dfd4ee] px-6 py-10 sm:p-12 lg:p-14">
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#493056]">
+              <ClipboardList className="h-4 w-4" />
+              Historique personnel
+            </p>
+
+            <h1
+              className="mt-5 text-5xl font-medium leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl"
+              style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}
+            >
+              Mes <span className="italic">PTI.</span>
+            </h1>
+
+            <p className="mt-6 max-w-2xl text-base leading-7 text-[#493056] md:text-lg">
+              Retrouve tes plans thérapeutiques infirmiers générés, épingle
+              tes favoris et suis ta progression clinique.
+            </p>
+
+            {email && (
+              <p className="mt-4 break-words text-sm font-medium text-[#64566d]">
+                {email}
+              </p>
+            )}
+
+            <Link
+              href="/generer"
+              className="mt-7 inline-flex w-fit items-center justify-center gap-2 rounded-full bg-[#33213e] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#60406f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#79558b]"
+            >
+              Générer un PTI
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
-          <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h1 className="text-4xl font-extrabold tracking-tight md:text-6xl">
-                Ajoute Repère PTI comme une{" "}
-                <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">
-                  app
-                </span>
-              </h1>
+          {/* PROGRESSION */}
 
-              <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 md:text-lg md:leading-8">
-                Tu peux ajouter Repère PTI à l’écran d’accueil de ton téléphone.
-                L’icône apparaîtra comme une application, sans passer par l’App
-                Store.
-              </p>
+          <section className="flex flex-col justify-center bg-[#493056] px-6 py-10 text-white sm:p-10 lg:p-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#e4d9ed]">
+              Niveau actuel
+            </p>
+
+            <h2 className="mt-3 text-2xl font-semibold leading-snug md:text-3xl">
+              {niveau}
+            </h2>
+
+            <div className="mt-6 grid grid-cols-2 gap-4 border-y border-white/20 py-5">
+              <div>
+                <p className="text-3xl font-semibold tabular-nums">{nbPTI}</p>
+                <p className="mt-1 text-xs leading-5 text-[#e4d9ed]">
+                  PTI généré{nbPTI > 1 ? "s" : ""}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-3xl font-semibold tabular-nums">{ptis.length}</p>
+                <p className="mt-1 text-xs leading-5 text-[#e4d9ed]">
+                  PTI enregistré{ptis.length > 1 ? "s" : ""}
+                </p>
+              </div>
             </div>
 
-            <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-[28px] bg-white shadow-xl shadow-pink-200 md:h-36 md:w-36 md:rounded-[34px]">
-              <img
-                src="/icon-512.png"
-                alt="Icône Repère PTI"
-                className="h-full w-full object-contain"
+            <div
+              className="mt-6 h-2.5 overflow-hidden rounded-full bg-white/20"
+              role="progressbar"
+              aria-label="Progression vers le prochain niveau"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progression)}
+            >
+              <div
+                className="h-full rounded-full bg-[#dfd4ee] transition-all"
+                style={{ width: `${progression}%` }}
               />
             </div>
-          </div>
-        </div>
 
-        <div className="mt-6 grid gap-5 md:grid-cols-2">
-          <section className="rounded-[32px] bg-white/85 p-6 shadow-lg md:p-8">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100">
-                <Apple className="h-6 w-6 text-violet-600" />
-              </div>
-
-              <div>
-                <p className="text-sm font-bold text-violet-600">iPhone</p>
-                <h2 className="text-2xl font-extrabold">Avec Safari</h2>
-              </div>
-            </div>
-
-            <div className="mt-6 space-y-4">
-              <div className="rounded-3xl bg-violet-50 p-4">
-                <p className="font-bold">1. Ouvre Safari</p>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
-                  Va sur le site :
-                </p>
-                <p className="mt-2 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-violet-700">
-                  repere-pti.ca
-                </p>
-              </div>
-
-              <div className="rounded-3xl bg-pink-50 p-4">
-                <p className="flex items-center gap-2 font-bold">
-                  <Share className="h-4 w-4 text-pink-600" />
-                  2. Appuie sur Partager
-                </p>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
-                  C’est le bouton carré avec une flèche vers le haut, en bas de
-                  l’écran.
-                </p>
-              </div>
-
-              <div className="rounded-3xl bg-violet-50 p-4">
-                <p className="flex items-center gap-2 font-bold">
-                  <PlusSquare className="h-4 w-4 text-violet-600" />
-                  3. Choisis “Ajouter à l’écran d’accueil”
-                </p>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
-                  Puis appuie sur “Ajouter”. Repère PTI apparaîtra comme une app
-                  sur ton iPhone.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section className="rounded-[32px] bg-white/85 p-6 shadow-lg md:p-8">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-pink-100">
-                <Smartphone className="h-6 w-6 text-pink-600" />
-              </div>
-
-              <div>
-                <p className="text-sm font-bold text-pink-600">Android</p>
-                <h2 className="text-2xl font-extrabold">Avec Chrome</h2>
-              </div>
-            </div>
-
-            <div className="mt-6 space-y-4">
-              <div className="rounded-3xl bg-pink-50 p-4">
-                <p className="font-bold">1. Ouvre Chrome</p>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
-                  Va sur le site :
-                </p>
-                <p className="mt-2 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-pink-700">
-                  repere-pti.ca
-                </p>
-              </div>
-
-              <div className="rounded-3xl bg-violet-50 p-4">
-                <p className="font-bold">2. Appuie sur le menu ⋮</p>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
-                  Le menu se trouve généralement en haut à droite de l’écran.
-                </p>
-              </div>
-
-              <div className="rounded-3xl bg-pink-50 p-4">
-                <p className="font-bold">
-                  3. Choisis “Ajouter à l’écran d’accueil”
-                </p>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
-                  Confirme l’ajout. Repère PTI apparaîtra ensuite comme une app.
-                </p>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <section className="mt-6 rounded-[32px] bg-white/85 p-6 shadow-lg md:p-8">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="flex items-center gap-2 text-sm font-bold text-violet-700">
-                <Sparkles className="h-4 w-4" />
-                Pourquoi l’ajouter à ton écran d’accueil ?
+            {nbPTI < 60 ? (
+              <p className="mt-3 text-sm leading-6 text-[#e4d9ed]">
+                Encore <strong className="text-white">{prochainPalier - nbPTI}</strong>{" "}
+                PTI pour atteindre le niveau{" "}
+                <strong className="text-white">{prochainNiveau}</strong>.
               </p>
+            ) : (
+              <p className="mt-3 text-sm font-semibold text-[#e4d9ed]">
+                Niveau maximal atteint 👑
+              </p>
+            )}
+          </section>
+        </header>
 
-              <h2 className="mt-2 text-2xl font-extrabold">
-                Repère PTI devient plus rapide d’accès
-              </h2>
+        {/* MESSAGES ET ÉTAT VIDE */}
+
+        {message && (
+          <div
+            role="status"
+            className="mt-6 rounded-2xl border border-[#ded4e1] bg-white p-5 text-sm text-[#64566d]"
+          >
+            {message}
+          </div>
+        )}
+
+        {!message && ptis.length === 0 && (
+          <section className="mt-6 rounded-2xl border border-[#ded4e1] bg-white p-8 text-center sm:p-12">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e4d9ed] text-[#493056]">
+              <FileText className="h-7 w-7" aria-hidden="true" />
             </div>
 
-            <a
-              href="/generer"
-              className="w-full rounded-2xl bg-gradient-to-r from-violet-600 to-pink-500 px-6 py-3 text-center text-sm font-bold text-white shadow-lg shadow-pink-200 md:w-auto"
+            <h2
+              className="mt-5 text-3xl font-medium"
+              style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}
             >
-              Essayer Repère PTI
-            </a>
-          </div>
+              Aucun PTI enregistré pour l’instant.
+            </h2>
 
-          <div className="mt-6 grid gap-3 md:grid-cols-3">
-            {[
-              "Accès rapide depuis l’écran d’accueil.",
-              "Expérience proche d’une vraie application.",
-              "Pratique pour les stages, les révisions et les quiz.",
-            ].map((item) => (
-              <div
-                key={item}
-                className="flex gap-3 rounded-3xl bg-slate-50 p-4 text-sm leading-6 text-slate-600"
-              >
-                <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-violet-600" />
-                <p>{item}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+            <p className="mt-3 text-sm leading-6 text-[#64566d]">
+              Génère ton premier PTI pour commencer ton historique.
+            </p>
 
-        <p className="mt-8 text-center text-xs leading-6 text-slate-400">
-          Repère PTI est un outil éducatif. Il ne remplace pas le jugement
-          clinique, les politiques locales ou la supervision d’une personne
-          qualifiée.
-        </p>
-      </section>
+            <Link
+              href="/generer"
+              className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-[#33213e] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#60406f]"
+            >
+              Générer un PTI
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </section>
+        )}
+
+        {/* BIBLIOTHÈQUE */}
+
+        {ptis.length > 0 && (
+          <section className="mt-10">
+            <h2
+              className="text-4xl font-medium tracking-tight"
+              style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}
+            >
+              Mon historique
+            </h2>
+
+            <div className="mt-5 space-y-4">
+              {ptis.map((pti) => (
+                <article
+                  key={pti.id}
+                  className={`min-w-0 overflow-hidden rounded-2xl border p-5 sm:p-7 ${
+                    pti.is_favorite
+                      ? "border-[#c8b7cf] bg-[#f5eff7]"
+                      : "border-[#ded4e1] bg-white"
+                  }`}
+                >
+                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-[#64566d] sm:text-sm">
+                        {new Date(pti.created_at).toLocaleDateString("fr-CA", {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        })}
+                        {" à "}
+                        {new Date(pti.created_at).toLocaleTimeString("fr-CA", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </p>
+
+                      {pti.is_favorite && (
+                        <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#79558b]">
+                          <Star className="h-3.5 w-3.5 fill-[#79558b] text-[#79558b]" />
+                          Favori — épinglé en haut
+                        </p>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleFavori(pti.id, pti.is_favorite)}
+                      aria-pressed={Boolean(pti.is_favorite)}
+                      className={`inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition sm:w-auto ${
+                        pti.is_favorite
+                          ? "bg-[#e4d9ed] text-[#493056] hover:bg-[#dfd4ee]"
+                          : "border border-[#ded4e1] bg-white text-[#493056] hover:bg-[#f2ecf5]"
+                      }`}
+                    >
+                      <Star
+                        className={`h-4 w-4 ${
+                          pti.is_favorite
+                            ? "fill-[#79558b] text-[#79558b]"
+                            : "text-[#79558b]"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      Favori
+                    </button>
+                  </div>
+
+                  <div className="mt-5">
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#765383]">
+                      Situation
+                    </p>
+                    <h3 className="mt-2 break-words text-base font-semibold leading-7 sm:text-lg">
+                      {pti.situation}
+                    </h3>
+                  </div>
+
+                  <details className="group mt-5 overflow-hidden rounded-xl border border-[#ded4e1] bg-[#fbf9f6]">
+                    <summary className="cursor-pointer px-4 py-4 text-sm font-semibold text-[#493056] transition hover:bg-[#f2ecf5]">
+                      Ouvrir le PTI
+                    </summary>
+
+                    <div
+                      className="whitespace-pre-wrap break-words border-t border-[#ded4e1] bg-white px-4 py-5 text-sm leading-7 text-[#493056] sm:p-6"
+                    >
+                      {pti.resultat}
+                    </div>
+                  </details>
+
+                  <div className="mt-5 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => supprimerPTI(pti.id)}
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Supprimer
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
     </main>
   );
 }

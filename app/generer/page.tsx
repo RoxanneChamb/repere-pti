@@ -15,7 +15,6 @@ import {
   Lock,
   ArrowRight,
   Stethoscope,
-  CheckCircle,
 } from "lucide-react";
 
 type SectionsPDF = {
@@ -561,69 +560,58 @@ export default function GenererPage() {
   ];
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#fbf8fd] text-slate-900">
+    <main className="min-h-screen overflow-hidden bg-[#fbf9f6] text-[#33213e]">
       <section className="relative mx-auto max-w-7xl px-4 py-8 md:px-8 md:py-14">
 
-        <div className="pointer-events-none absolute -right-40 top-0 h-[380px] w-[380px] rounded-full bg-violet-200/50 blur-3xl" />
 
-        <div className="pointer-events-none absolute -left-40 bottom-20 h-[340px] w-[340px] rounded-full bg-pink-100/70 blur-3xl" />
 
         <div className="relative z-10">
 
           {/* EN-TÊTE */}
 
-          <div className="mb-6 grid gap-5 lg:mb-8 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="mb-6 grid gap-5 lg:mb-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
 
-            <div className="rounded-[36px] border border-white/80 bg-white/70 p-6 shadow-sm backdrop-blur md:p-9">
+            <div className="flex flex-col justify-center rounded-2xl bg-[#dfd4ee] px-6 py-10 sm:p-10 lg:px-12">
 
-              <div className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white/80 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-violet-700 shadow-sm">
-
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#493056]">
                 <Sparkles className="h-4 w-4" />
-
                 Assistant clinique IA
+              </p>
 
-              </div>
-
-              <h1 className="mt-6 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl md:text-6xl">
-
-                Générer un{" "}
-
-                <span className="bg-gradient-to-r from-violet-700 via-purple-500 to-pink-400 bg-clip-text text-transparent">
-                  PTI
-                </span>
-
+              <h1
+                className="mt-5 text-5xl font-medium leading-[0.95] tracking-tight text-[#33213e] sm:text-6xl lg:text-7xl"
+                style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}
+              >
+                Générer un <span className="italic">PTI.</span>
               </h1>
 
-              <div className="mt-4 h-px w-48 bg-gradient-to-r from-violet-300 via-pink-200 to-transparent" />
-
-              <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 md:text-lg md:leading-8">
-
+              <p className="mt-6 max-w-2xl text-base leading-7 text-[#493056] md:text-lg md:leading-8">
                 Décris une situation clinique anonymisée et obtiens une ébauche
                 structurée pour soutenir ton apprentissage, tes stages et ton
                 raisonnement clinique.
-
               </p>
 
-              <p className="mt-5 rounded-2xl bg-violet-50 p-4 text-sm font-medium leading-6 text-violet-800">
-
-                🔒 Aucune information permettant d’identifier un patient ne doit
-                être inscrite.
-
-              </p>
+              <div className="mt-6 flex items-start gap-3 border-t border-[#b49fbf] pt-5 text-sm leading-6 text-[#493056]">
+                <Lock className="mt-0.5 h-5 w-5 shrink-0" />
+                <p id="rappel-confidentialite">
+                  Aucune information permettant d’identifier un patient ne doit
+                  être inscrite.
+                </p>
+              </div>
 
             </div>
 
             {/* STATUT DU COMPTE */}
 
-            <div className="rounded-[36px] border border-white/80 bg-white/75 p-6 shadow-sm backdrop-blur md:p-8">
+            <div className="rounded-2xl border border-[#ded4e1] bg-white p-6 md:p-8">
 
-              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-violet-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#684775]">
 
                 Statut
 
               </p>
 
-              <h2 className="mt-3 text-2xl font-black text-slate-950">
+              <h2 className="mt-3 text-2xl font-bold text-[#33213e]">
 
                 {!statutCharge
                   ? "Chargement…"
@@ -633,7 +621,7 @@ export default function GenererPage() {
 
               </h2>
 
-              <p className="mt-3 text-sm leading-6 text-slate-600">
+              <p className="mt-3 text-sm leading-6 text-[#64566d]">
 
                 {premium
                   ? "PTI illimités, cas complexes et export PDF personnalisé débloqués."
@@ -645,11 +633,11 @@ export default function GenererPage() {
 
               {!premium && statutCharge && userId && (
 
-                <div className="mt-5 rounded-[28px] border border-violet-100 bg-white p-5">
+                <div className="mt-5 rounded-xl border border-[#ded4e1] bg-[#fbf9f6] p-5">
 
                   {quotaUsed === null ? (
 
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-[#6d6073]">
 
                       Compteur temporairement indisponible.
 
@@ -661,13 +649,13 @@ export default function GenererPage() {
 
                       <div className="flex items-center justify-between gap-3">
 
-                        <p className="text-sm font-extrabold text-violet-800">
+                        <p className="text-sm font-semibold text-[#493056]">
 
                           Mes générations gratuites
 
                         </p>
 
-                        <span className="text-xl font-black text-violet-800">
+                        <span className="text-xl font-bold text-[#493056]">
 
                           {quotaUsed}/{LIMITE_GRATUITE}
 
@@ -677,14 +665,21 @@ export default function GenererPage() {
 
                       {/* BARRE DE PROGRESSION */}
 
-                      <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-violet-100">
+                      <div
+                        className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#e4d9ed]"
+                        role="progressbar"
+                        aria-label="PTI gratuits utilisés"
+                        aria-valuemin={0}
+                        aria-valuemax={LIMITE_GRATUITE}
+                        aria-valuenow={Math.min(quotaUsed, LIMITE_GRATUITE)}
+                      >
 
                         <div
 
                           className={`h-full rounded-full transition-all duration-500 ${
                             quotaAtteint
                               ? "bg-red-500"
-                              : "bg-gradient-to-r from-violet-700 to-purple-400"
+                              : "bg-[#79558b]"
                           }`}
 
                           style={{
@@ -702,7 +697,7 @@ export default function GenererPage() {
                         className={`mt-3 text-sm font-medium ${
                           quotaAtteint
                             ? "text-red-700"
-                            : "text-slate-600"
+                            : "text-[#64566d]"
                         }`}
                       >
 
@@ -715,7 +710,7 @@ export default function GenererPage() {
 
                       </p>
 
-                      <p className="mt-2 text-xs text-slate-500">
+                      <p className="mt-2 text-xs text-[#6d6073]">
 
                         Renouvellement le 1er septembre {schoolYear + 1}.
 
@@ -723,9 +718,9 @@ export default function GenererPage() {
 
                       {quotaAtteint && (
 
-                        <div className="mt-4 rounded-2xl bg-violet-50 p-4">
+                        <div className="mt-4 rounded-2xl bg-[#f2ecf5] p-4">
 
-                          <p className="flex items-center gap-2 text-sm font-extrabold text-violet-800">
+                          <p className="flex items-center gap-2 text-sm font-semibold text-[#493056]">
 
                             <Crown className="h-4 w-4" />
 
@@ -733,7 +728,7 @@ export default function GenererPage() {
 
                           </p>
 
-                          <p className="mt-2 text-sm leading-6 text-slate-600">
+                          <p className="mt-2 text-sm leading-6 text-[#64566d]">
 
                             Continue de développer ton raisonnement clinique
                             sans limite avec Repère PTI Premium.
@@ -756,7 +751,7 @@ export default function GenererPage() {
                       setActualisation((n) => n + 1)
                     }
 
-                    className="mt-3 text-xs font-semibold text-violet-800 underline"
+                    className="mt-3 text-xs font-semibold text-[#493056] underline"
 
                   >
 
@@ -772,9 +767,9 @@ export default function GenererPage() {
 
               {premium && (
 
-                <div className="mt-5 rounded-[28px] border border-violet-100 bg-violet-50 p-5">
+                <div className="mt-5 rounded-xl border border-[#ded4e1] bg-[#f2ecf5] p-5">
 
-                  <p className="flex items-center gap-2 text-sm font-extrabold text-violet-800">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-[#493056]">
 
                     <Crown className="h-5 w-5" />
 
@@ -782,7 +777,7 @@ export default function GenererPage() {
 
                   </p>
 
-                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                  <p className="mt-2 text-sm leading-6 text-[#64566d]">
 
                     Profite de Repère PTI sans limite annuelle.
 
@@ -792,9 +787,9 @@ export default function GenererPage() {
 
               )}
 
-              <div className="mt-5 rounded-[28px] bg-gradient-to-br from-violet-100 via-white to-pink-50 p-5">
+              <div className="mt-5 rounded-xl bg-[#e4d9ed] p-5">
 
-                <p className="flex items-start gap-2 text-sm font-extrabold text-violet-800">
+                <p className="flex items-start gap-2 text-sm font-semibold text-[#493056]">
 
                   <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" />
 
@@ -802,7 +797,7 @@ export default function GenererPage() {
 
                 </p>
 
-                <p className="mt-2 text-sm leading-6 text-slate-600">
+                <p className="mt-2 text-sm leading-6 text-[#64566d]">
 
                   Ne remplace pas le jugement clinique, les politiques locales
                   ou la validation par une personne qualifiée.
@@ -817,7 +812,7 @@ export default function GenererPage() {
 
                   href="/premium"
 
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-800 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-violet-100 transition hover:-translate-y-0.5 hover:bg-violet-900"
+                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#33213e] px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#60406f]"
 
                 >
 
@@ -837,27 +832,27 @@ export default function GenererPage() {
 
           {/* FORMULAIRE ET RÉSULTATS */}
 
-          <div className="grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
 
-            <div className="rounded-[36px] border border-white/80 bg-white/75 p-5 shadow-sm backdrop-blur md:p-7">
+            <div className="min-w-0 rounded-2xl border border-[#ded4e1] bg-white p-5 md:p-7">
 
               <div className="flex items-start gap-3">
 
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-100">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e4d9ed]">
 
-                  <Stethoscope className="h-6 w-6 text-violet-800" />
+                  <Stethoscope className="h-6 w-6 text-[#493056]" />
 
                 </div>
 
                 <div>
 
-                  <h2 className="text-2xl font-black text-slate-950">
+                  <h2 id="titre-situation" className="text-2xl font-bold text-[#33213e]">
 
                     Situation clinique
 
                   </h2>
 
-                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                  <p id="aide-situation" className="mt-2 text-sm leading-6 text-[#6d6073]">
 
                     Décris les signes, symptômes, antécédents et le contexte,
                     sans nom, date de naissance ou information identifiable.
@@ -870,7 +865,9 @@ export default function GenererPage() {
 
               <textarea
 
-                className="mt-6 min-h-[240px] w-full rounded-[28px] border border-violet-100 bg-white p-5 text-sm leading-7 shadow-sm outline-none transition placeholder:text-slate-300 focus:border-violet-300 focus:ring-4 focus:ring-violet-100 disabled:cursor-not-allowed disabled:opacity-70 md:min-h-[310px] md:text-base"
+                aria-labelledby="titre-situation"
+                aria-describedby="aide-situation rappel-confidentialite"
+                className="mt-6 min-h-[240px] w-full resize-y rounded-xl border border-[#ded4e1] bg-[#fbf9f6] p-5 text-base leading-7 text-[#33213e] outline-none transition placeholder:text-[#827488] focus:border-[#79558b] focus:ring-2 focus:ring-[#dfd4ee] disabled:cursor-not-allowed disabled:opacity-70 md:min-h-[310px]"
 
                 placeholder="Ex. Patient de 72 ans, insuffisance cardiaque, SpO₂ 89 %, dyspnée, prise de poids de 2 kg en 2 jours..."
 
@@ -884,21 +881,21 @@ export default function GenererPage() {
 
               {/* MODE CAS COMPLEXE */}
 
-              <div className="mt-5 rounded-[28px] border border-white/80 bg-white/70 p-4 shadow-sm">
+              <div className="mt-5 rounded-xl border border-[#ded4e1] bg-[#f2ecf5] p-4">
 
-                <label className="flex cursor-pointer flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
                   <div>
 
                     <div className="flex flex-wrap items-center gap-2">
 
-                      <p className="font-black text-slate-900">
+                      <p className="font-bold text-[#33213e]">
 
                         Cas complexe
 
                       </p>
 
-                      <span className="inline-flex items-center gap-1 rounded-full bg-violet-800 px-3 py-1 text-xs font-extrabold text-white">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#33213e] px-3 py-1 text-xs font-semibold text-white">
 
                         <Crown className="h-3.5 w-3.5" />
 
@@ -908,7 +905,7 @@ export default function GenererPage() {
 
                     </div>
 
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
+                    <p className="mt-2 text-sm leading-6 text-[#6d6073]">
 
                       Analyse plus poussée : priorités, complications possibles,
                       surveillance avancée et signes de détérioration.
@@ -936,8 +933,8 @@ export default function GenererPage() {
 
                     className={`relative h-8 w-14 shrink-0 rounded-full transition ${
                       modeComplexe
-                        ? "bg-violet-800"
-                        : "bg-slate-300"
+                        ? "bg-[#33213e]"
+                        : "bg-[#c8bdcb]"
                     } disabled:opacity-60`}
 
                     role="switch"
@@ -958,7 +955,7 @@ export default function GenererPage() {
 
                   </button>
 
-                </label>
+                </div>
 
               </div>
 
@@ -974,7 +971,7 @@ export default function GenererPage() {
                   quotaAtteint
                 }
 
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-800 px-8 py-4 font-extrabold text-white shadow-lg shadow-violet-100 transition hover:-translate-y-0.5 hover:bg-violet-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#33213e] px-8 py-4 font-semibold text-white transition hover:bg-[#60406f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#79558b] disabled:cursor-not-allowed disabled:opacity-60"
 
               >
 
@@ -1006,9 +1003,9 @@ export default function GenererPage() {
 
               {quotaAtteint && (
 
-                <div className="mt-5 rounded-[28px] border border-violet-100 bg-gradient-to-br from-violet-100 via-white to-pink-50 p-5">
+                <div className="mt-5 rounded-xl border border-[#ded4e1] bg-[#e4d9ed] p-5">
 
-                  <p className="flex items-center gap-2 font-extrabold text-violet-800">
+                  <p className="flex items-center gap-2 font-semibold text-[#493056]">
 
                     <Crown className="h-5 w-5" />
 
@@ -1016,7 +1013,7 @@ export default function GenererPage() {
 
                   </p>
 
-                  <p className="mt-3 text-sm leading-6 text-slate-600">
+                  <p className="mt-3 text-sm leading-6 text-[#64566d]">
 
                     Tu as utilisé tes 10 générations gratuites pour cette
                     année scolaire. Tes anciens PTI restent accessibles.
@@ -1030,7 +1027,7 @@ export default function GenererPage() {
 
                     href="/premium"
 
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-800 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-violet-900"
+                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#33213e] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#60406f]"
 
                   >
 
@@ -1044,59 +1041,31 @@ export default function GenererPage() {
 
               )}
 
-              <div className="mt-5 grid gap-2 text-sm text-slate-500 sm:grid-cols-3">
-
-                <span className="inline-flex items-center gap-2">
-
-                  <CheckCircle className="h-4 w-4 text-violet-700" />
-
-                  Rapide
-
-                </span>
-
-                <span className="inline-flex items-center gap-2">
-
-                  <CheckCircle className="h-4 w-4 text-violet-700" />
-
-                  Pensé stages
-
-                </span>
-
-                <span className="inline-flex items-center gap-2">
-
-                  <CheckCircle className="h-4 w-4 text-violet-700" />
-
-                  Éducatif
-
-                </span>
-
-              </div>
-
             </div>
 
             {/* SECTION RÉSULTATS */}
 
-            <div className="rounded-[36px] border border-white/80 bg-white/85 p-5 shadow-xl shadow-violet-100 backdrop-blur md:p-7">
+            <div className="min-w-0 rounded-2xl border border-[#ded4e1] bg-white p-5 md:p-7">
 
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
                 <div className="flex items-start gap-3">
 
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-100">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e4d9ed]">
 
-                    <ClipboardList className="h-6 w-6 text-violet-800" />
+                    <ClipboardList className="h-6 w-6 text-[#493056]" />
 
                   </div>
 
                   <div>
 
-                    <h2 className="text-2xl font-black text-slate-950">
+                    <h2 className="text-2xl font-bold text-[#33213e]">
 
                       PTI suggéré
 
                     </h2>
 
-                    <p className="mt-2 text-sm text-slate-500">
+                    <p className="mt-2 text-sm text-[#6d6073]">
 
                       Ton plan apparaîtra ici après génération.
 
@@ -1108,7 +1077,7 @@ export default function GenererPage() {
 
                 {modeComplexe && (
 
-                  <span className="w-fit rounded-full bg-violet-100 px-4 py-2 text-xs font-extrabold text-violet-800">
+                  <span className="w-fit rounded-full bg-[#e4d9ed] px-4 py-2 text-xs font-semibold text-[#493056]">
 
                     👑 Cas complexe
 
@@ -1118,7 +1087,7 @@ export default function GenererPage() {
 
               </div>
 
-              <div className="mt-6 min-h-[360px] rounded-[32px] bg-gradient-to-br from-violet-50 via-white to-pink-50 p-4 md:min-h-[430px] md:p-6">
+              <div className="mt-6 min-h-[360px] rounded-xl border border-[#ded4e1] bg-[#fbf9f6] p-3 md:min-h-[430px] md:p-5">
 
                 {resultat ? (
 
@@ -1128,7 +1097,7 @@ export default function GenererPage() {
 
                   ) : (
 
-                    <div className="flex h-[300px] items-center justify-center text-center text-sm font-bold text-violet-700 md:h-[360px]">
+                    <div role="status" className="flex min-h-[300px] items-center justify-center text-center text-sm font-semibold text-[#684775] md:min-h-[360px]">
 
                       {resultat}
 
@@ -1138,10 +1107,13 @@ export default function GenererPage() {
 
                 ) : (
 
-                  <div className="flex h-[300px] items-center justify-center text-center text-sm text-slate-400 md:h-[360px]">
-
-                    Génère un PTI pour voir les résultats ici.
-
+                  <div className="flex min-h-[300px] flex-col items-center justify-center gap-4 text-center text-sm text-[#64566d] md:min-h-[360px]">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#e4d9ed] text-[#493056]">
+                      <ClipboardList className="h-7 w-7" aria-hidden="true" />
+                    </div>
+                    <p className="max-w-xs leading-6">
+                      Génère un PTI pour voir les résultats ici.
+                    </p>
                   </div>
 
                 )}
@@ -1164,9 +1136,9 @@ export default function GenererPage() {
 
               {resultatPret && (
 
-                <div className="mt-4 rounded-[32px] border border-white/80 bg-white/75 p-5 shadow-sm">
+                <div className="mt-4 rounded-2xl border border-[#ded4e1] bg-white p-4 sm:p-5">
 
-                  <p className="flex items-center gap-2 font-black text-violet-800">
+                  <p className="flex items-center gap-2 font-bold text-[#493056]">
 
                     <FileText className="h-5 w-5" />
 
@@ -1174,7 +1146,7 @@ export default function GenererPage() {
 
                   </p>
 
-                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                  <p className="mt-2 text-sm leading-6 text-[#6d6073]">
 
                     Coche les sections que tu veux inclure dans ton PDF.
 
@@ -1188,7 +1160,7 @@ export default function GenererPage() {
 
                         key={option.key}
 
-                        className="flex cursor-pointer gap-3 rounded-2xl bg-violet-50 p-3 text-sm text-slate-700 transition hover:bg-violet-100"
+                        className="flex cursor-pointer gap-3 rounded-2xl bg-[#f2ecf5] p-3 text-sm text-[#493056] transition hover:bg-[#e4d9ed]"
 
                       >
 
@@ -1202,19 +1174,19 @@ export default function GenererPage() {
                             changerSectionPDF(option.key)
                           }
 
-                          className="mt-1 h-4 w-4 shrink-0 accent-violet-800"
+                          className="mt-1 h-4 w-4 shrink-0 accent-[#493056]"
 
                         />
 
                         <span>
 
-                          <span className="block font-extrabold">
+                          <span className="block font-semibold">
 
                             {option.label}
 
                           </span>
 
-                          <span className="mt-0.5 block text-xs leading-5 text-slate-500">
+                          <span className="mt-0.5 block text-xs leading-5 text-[#6d6073]">
 
                             {option.description}
 
@@ -1234,7 +1206,7 @@ export default function GenererPage() {
 
                       onClick={telechargerPDF}
 
-                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-800 px-6 py-3 font-extrabold text-white shadow-lg shadow-violet-100 transition hover:-translate-y-0.5 hover:bg-violet-900 sm:w-auto"
+                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#33213e] px-6 py-3 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#60406f] sm:w-auto"
 
                     >
 
@@ -1246,9 +1218,9 @@ export default function GenererPage() {
 
                   ) : (
 
-                    <div className="mt-5 rounded-2xl bg-violet-50 p-4 text-sm text-violet-800">
+                    <div className="mt-5 rounded-2xl bg-[#f2ecf5] p-4 text-sm text-[#493056]">
 
-                      <p className="flex items-center gap-2 font-extrabold">
+                      <p className="flex items-center gap-2 font-semibold">
 
                         <Lock className="h-4 w-4" />
 
@@ -1266,7 +1238,7 @@ export default function GenererPage() {
 
                         href="/premium"
 
-                        className="mt-3 inline-flex font-extrabold text-violet-800 hover:text-violet-950"
+                        className="mt-3 inline-flex font-semibold text-[#493056] hover:text-[#33213e]"
 
                       >
 

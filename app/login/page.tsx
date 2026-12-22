@@ -1,16 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import {
-  Stethoscope,
-  Sparkles,
   Lock,
   Mail,
   ArrowRight,
-  ShieldCheck,
-  ClipboardList,
-  Brain,
 } from "lucide-react";
 
 export default function LoginPage() {
@@ -129,203 +125,177 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#fbf8fd] text-slate-900">
-      <section className="relative mx-auto flex min-h-screen max-w-6xl flex-col px-4 py-6 sm:px-6 lg:px-8">
-        <div className="pointer-events-none absolute -right-40 top-0 h-[380px] w-[380px] rounded-full bg-violet-200/50 blur-3xl" />
-        <div className="pointer-events-none absolute -left-40 bottom-20 h-[340px] w-[340px] rounded-full bg-pink-100/70 blur-3xl" />
+    <main className="min-h-screen bg-[#fbf9f6] text-[#33213e]">
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pb-24">
 
-        <header className="relative z-10 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-[20px] bg-violet-800 shadow-lg shadow-violet-100">
-              <Stethoscope className="h-6 w-6 text-white" />
-            </div>
+        <Link
+          href="/"
+          className="inline-flex text-sm font-semibold text-[#765383] underline-offset-4 transition hover:underline"
+        >
+          ← Retour à l’accueil
+        </Link>
 
-            <div className="text-left">
-              <p className="text-base font-black tracking-tight text-slate-950">
-                Repère PTI
-              </p>
-              <p className="text-xs font-medium text-slate-400">
-                Outil éducatif
-              </p>
-            </div>
-          </a>
+        <section className="mt-6 grid overflow-hidden rounded-2xl border border-[#ded4e1] lg:grid-cols-[1.05fr_0.95fr]">
 
-          <a
-            href="/"
-            className="rounded-full border border-violet-100 bg-white/80 px-5 py-2.5 text-xs font-extrabold text-violet-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-white hover:shadow-md sm:text-sm"
-          >
-            Accueil
-          </a>
-        </header>
+          {/* PRÉSENTATION */}
 
-        <div className="relative z-10 grid flex-1 items-center gap-10 py-10 lg:grid-cols-[1fr_430px] lg:py-16">
-          <div className="hidden lg:block">
-            <div className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white/80 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-violet-700 shadow-sm">
-              <Sparkles className="h-4 w-4" />
-              Ton espace clinique personnel
-            </div>
-
-            <h1 className="mt-7 text-6xl font-black tracking-tight text-slate-950">
+          <div className="hidden flex-col justify-center bg-[#dfd4ee] px-10 py-14 lg:flex lg:p-14">
+            <p
+              className="text-6xl font-medium leading-[0.95] tracking-tight text-[#33213e] xl:text-7xl"
+              style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}
+            >
               Bienvenue sur{" "}
-              <span className="bg-gradient-to-r from-violet-700 via-purple-500 to-pink-400 bg-clip-text text-transparent">
-                Repère PTI
-              </span>
+              <span className="italic">Repère PTI.</span>
+            </p>
+
+            <p className="mt-7 max-w-md text-base leading-8 text-[#493056] lg:text-lg">
+              Retrouve tes outils en soins infirmiers, pratique ton
+              raisonnement clinique et suis ta progression à ton rythme.
+            </p>
+
+            <ul className="mt-8 divide-y divide-[#b49fbf]/50 border-t border-[#b49fbf]/50 text-sm font-medium text-[#493056]">
+              <li className="py-4">Génération de PTI structurés</li>
+              <li className="py-4">Quiz cliniques et exercices</li>
+              <li className="py-4">Tableau de bord personnalisé</li>
+            </ul>
+          </div>
+
+          {/* CONNEXION ET INSCRIPTION */}
+
+          <div className="flex min-w-0 flex-col justify-center bg-white px-6 py-10 sm:p-12 lg:p-14">
+
+            <h1
+              className="text-4xl font-medium leading-tight tracking-tight sm:text-5xl"
+              style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}
+            >
+              Accéder à mon <span className="italic">espace.</span>
             </h1>
 
-            <div className="mt-5 h-px w-48 bg-gradient-to-r from-violet-300 via-pink-200 to-transparent" />
-
-            <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
-              Connecte-toi pour accéder à ton tableau de bord, générer des PTI,
-              pratiquer avec les quiz cliniques et suivre ta progression.
+            <p className="mt-3 text-sm leading-6 text-[#64566d]">
+              Connecte-toi ou crée ton compte Repère PTI.
             </p>
 
-            <div className="mt-8 grid max-w-xl grid-cols-3 gap-4">
-              <div className="rounded-[28px] border border-white/80 bg-white/70 p-5 shadow-sm backdrop-blur">
-                <ClipboardList className="h-6 w-6 text-violet-800" />
-                <p className="mt-4 font-extrabold text-slate-900">
-                  PTI structurés
-                </p>
-                <p className="mt-2 text-sm leading-6 text-slate-500">
-                  Constats et directives.
-                </p>
+            <div className="mt-7">
+              {erreur && (
+                <div
+                  role="alert"
+                  className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800"
+                >
+                  {erreur}
+                </div>
+              )}
+
+              {message && (
+                <div
+                  role="status"
+                  className="mb-5 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-800"
+                >
+                  {message}
+                </div>
+              )}
+
+              <label
+                htmlFor="email"
+                className="block text-sm font-semibold text-[#493056]"
+              >
+                Courriel
+              </label>
+
+              <div className="mt-2 flex items-center gap-3 rounded-xl border border-[#d9cddf] bg-[#fbf9f6] px-4 py-3.5 transition focus-within:border-[#79558b] focus-within:ring-2 focus-within:ring-[#dfd4ee]">
+                <Mail className="h-5 w-5 shrink-0 text-[#765383]" aria-hidden="true" />
+
+                <input
+                  id="email"
+                  name="email"
+                  className="min-w-0 w-full bg-transparent text-base text-[#33213e] outline-none placeholder:text-[#827488]"
+                  placeholder="exemple@email.com"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               </div>
 
-              <div className="rounded-[28px] border border-white/80 bg-white/70 p-5 shadow-sm backdrop-blur">
-                <Brain className="h-6 w-6 text-violet-800" />
-                <p className="mt-4 font-extrabold text-slate-900">
-                  Quiz clinique
-                </p>
-                <p className="mt-2 text-sm leading-6 text-slate-500">
-                  Pratique instantanée.
-                </p>
+              <label
+                htmlFor="password"
+                className="mt-5 block text-sm font-semibold text-[#493056]"
+              >
+                Mot de passe
+              </label>
+
+              <div className="mt-2 flex items-center gap-3 rounded-xl border border-[#d9cddf] bg-[#fbf9f6] px-4 py-3.5 transition focus-within:border-[#79558b] focus-within:ring-2 focus-within:ring-[#dfd4ee]">
+                <Lock className="h-5 w-5 shrink-0 text-[#765383]" aria-hidden="true" />
+
+                <input
+                  id="password"
+                  name="password"
+                  className="min-w-0 w-full bg-transparent text-base text-[#33213e] outline-none placeholder:text-[#827488]"
+                  placeholder="Minimum 6 caractères"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      signIn();
+                    }
+                  }}
+                />
               </div>
 
-              <div className="rounded-[28px] border border-white/80 bg-white/70 p-5 shadow-sm backdrop-blur">
-                <ShieldCheck className="h-6 w-6 text-violet-800" />
-                <p className="mt-4 font-extrabold text-slate-900">
-                  Sécuritaire
-                </p>
-                <p className="mt-2 text-sm leading-6 text-slate-500">
-                  Données anonymisées.
-                </p>
+              <button
+                type="button"
+                onClick={signIn}
+                disabled={chargement}
+                className="mt-6 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#33213e] px-6 py-4 font-semibold text-white transition hover:bg-[#60406f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#79558b] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {chargement ? "Chargement..." : "Me connecter"}
+                {!chargement && <ArrowRight className="h-4 w-4" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={signUp}
+                disabled={chargement}
+                className="mt-3 min-h-[52px] w-full rounded-full border border-[#b49fbf] bg-white px-6 py-4 font-semibold text-[#33213e] transition hover:bg-[#f2ecf5] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#79558b] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {chargement ? "Chargement..." : "Créer mon compte"}
+              </button>
+
+              <p className="mt-6 flex items-start gap-2 rounded-xl bg-[#f2ecf5] p-4 text-xs leading-6 text-[#493056]">
+                <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  N’inscris jamais d’information permettant d’identifier
+                  un patient dans l’application.
+                </span>
+              </p>
+
+              <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-[#64566d]">
+                <Link
+                  href="/politique-confidentialite"
+                  className="underline-offset-4 hover:text-[#493056] hover:underline"
+                >
+                  Confidentialité
+                </Link>
+
+                <Link
+                  href="/conditions-utilisation"
+                  className="underline-offset-4 hover:text-[#493056] hover:underline"
+                >
+                  Conditions
+                </Link>
+
+                <Link
+                  href="/contact"
+                  className="underline-offset-4 hover:text-[#493056] hover:underline"
+                >
+                  Contact
+                </Link>
               </div>
             </div>
           </div>
-
-          <div className="w-full rounded-[36px] border border-white/80 bg-white/85 p-6 shadow-2xl shadow-violet-100 backdrop-blur md:p-8">
-            <div className="mb-7 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[26px] bg-violet-800 shadow-lg shadow-violet-100">
-                <Stethoscope className="h-8 w-8 text-white" />
-              </div>
-
-              <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.16em] text-violet-700">
-                Connexion
-              </p>
-
-              <h1 className="mt-2 text-3xl font-black text-slate-950 md:text-4xl">
-                Accéder à mon espace
-              </h1>
-
-              <p className="mt-3 text-sm leading-6 text-slate-500">
-                Connecte-toi ou crée ton compte Repère PTI.
-              </p>
-            </div>
-
-            {erreur && (
-              <div className="mb-5 rounded-2xl bg-red-50 p-4 text-sm font-bold text-red-600">
-                {erreur}
-              </div>
-            )}
-
-            {message && (
-              <div className="mb-5 rounded-2xl bg-green-50 p-4 text-sm font-bold text-green-700">
-                {message}
-              </div>
-            )}
-
-            <label className="text-sm font-extrabold text-slate-700">
-              Courriel
-            </label>
-
-            <div className="mt-2 flex items-center gap-3 rounded-2xl border border-violet-100 bg-white px-4 py-3 transition focus-within:border-violet-300 focus-within:ring-4 focus-within:ring-violet-100">
-              <Mail className="h-5 w-5 text-violet-700" />
-              <input
-                className="w-full bg-transparent text-base outline-none"
-                placeholder="exemple@email.com"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-
-            <label className="mt-5 block text-sm font-extrabold text-slate-700">
-              Mot de passe
-            </label>
-
-            <div className="mt-2 flex items-center gap-3 rounded-2xl border border-violet-100 bg-white px-4 py-3 transition focus-within:border-violet-300 focus-within:ring-4 focus-within:ring-violet-100">
-              <Lock className="h-5 w-5 text-violet-700" />
-              <input
-                className="w-full bg-transparent text-base outline-none"
-                placeholder="Minimum 6 caractères"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    signIn();
-                  }
-                }}
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={signIn}
-              disabled={chargement}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-800 p-4 font-extrabold text-white shadow-lg shadow-violet-100 transition hover:-translate-y-0.5 hover:bg-violet-900 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {chargement ? "Chargement..." : "Me connecter"}
-              {!chargement && <ArrowRight className="h-4 w-4" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={signUp}
-              disabled={chargement}
-              className="mt-3 w-full rounded-2xl border border-violet-100 bg-white p-4 font-extrabold text-violet-800 transition hover:-translate-y-0.5 hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {chargement ? "Chargement..." : "Créer mon compte"}
-            </button>
-
-            <p className="mt-5 rounded-2xl bg-violet-50 p-4 text-center text-xs leading-5 text-violet-800">
-              🔒 N'inscris jamais d'information permettant d'identifier un
-              patient dans l'application.
-            </p>
-
-            <div className="mt-6 flex justify-center gap-4 text-xs text-slate-400">
-              <a
-                href="/politique-confidentialite"
-                className="hover:text-violet-700"
-              >
-                Confidentialité
-              </a>
-
-              <a
-                href="/conditions-utilisation"
-                className="hover:text-violet-700"
-              >
-                Conditions
-              </a>
-
-              <a href="/contact" className="hover:text-violet-700">
-                Contact
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }

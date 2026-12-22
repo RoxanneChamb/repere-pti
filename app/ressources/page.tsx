@@ -73,14 +73,14 @@ export default function RessourcesPage() {
       couleur: "bg-[#e4d9ed] text-[#493056]",
     },
     {
-      titre: "Étudier pour un examen",
-      description:
-        "Trucs et astuces pour réviser, prioriser et répondre aux mises en situation.",
-      lien: "/ressources/etudier-examen-soins-infirmiers",
-      icon: GraduationCap,
-      tag: "Étude",
-      couleur: "bg-[#eee6d8] text-[#78664b]",
-    },
+  titre: "Préparation à l’examen OIIQ",
+  description:
+    "Plan de révision, priorisation clinique, pharmacologie et mini-examen interactif de 20 questions avec correction.",
+  lien: "/ressources/etudier-examen-soins-infirmiers",
+  icon: GraduationCap,
+  tag: "Examen OIIQ",
+  couleur: "bg-[#eee6d8] text-[#78664b]",
+},
     {
       titre: "Exemples de PTI",
       description:
