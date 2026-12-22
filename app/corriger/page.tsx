@@ -40,7 +40,7 @@ export default function CorrigerPTIPage() {
 
       const { data, error } = await supabase
         .from("profiles")
-        .select("is_premium")
+        .select("premium")
         .eq("id", user.id)
         .single();
 
@@ -48,7 +48,7 @@ export default function CorrigerPTIPage() {
         console.error(error);
         setEstPremium(false);
       } else {
-        setEstPremium(data?.is_premium === true);
+        setEstPremium(data?.premium === true);
       }
 
       setLoadingPremium(false);
