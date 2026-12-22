@@ -840,14 +840,14 @@ const niveaux = [
     nom: "Avancé",
     description: "Perfusions et calculs de débit",
     icon: Droplets,
-    couleur: "bg-violet-50 text-violet-700",
+    couleur: "bg-[#f2ecf5] text-[#684775]",
   },
   {
     id: 4 as Niveau,
     nom: "Expert",
     description: "Calculs cliniques à plusieurs étapes",
     icon: Brain,
-    couleur: "bg-pink-50 text-pink-700",
+    couleur: "bg-[#f7eced] text-[#925064]",
   },
 ];
 
@@ -932,23 +932,23 @@ function SimulateurGouttes() {
   const bonneReponse = lireNombre(reponse) === debit;
 
   return (
-    <section className="rounded-[36px] border border-white/80 bg-white/85 p-5 shadow-xl shadow-violet-100 md:p-8">
+    <section className="rounded-2xl border border-[#ded4e1] bg-white p-5 md:p-8">
 
       <div className="flex items-start gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-100">
-          <Droplets className="h-7 w-7 text-violet-800" />
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#e4d9ed]">
+          <Droplets className="h-7 w-7 text-[#493056]" />
         </div>
 
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-widest text-violet-700">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#684775]">
             Laboratoire virtuel
           </p>
 
-          <h2 className="mt-1 text-2xl font-black text-slate-950">
+          <h2 className="mt-1 text-2xl font-bold text-[#33213e]">
             Compter les gouttes
           </h2>
 
-          <p className="mt-2 text-sm leading-6 text-slate-500">
+          <p className="mt-2 text-sm leading-6 text-[#6d6073]">
             Observe la chambre compte-gouttes pendant 15 secondes,
             puis calcule le débit par minute.
           </p>
@@ -957,7 +957,7 @@ function SimulateurGouttes() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
 
-        <div className="relative overflow-hidden rounded-[30px] bg-gradient-to-b from-violet-50 via-white to-pink-50 p-4">
+        <div className="relative overflow-hidden rounded-xl bg-[#f5eff7] p-4">
 
           <svg
             viewBox="0 0 300 300"
@@ -1063,7 +1063,7 @@ function SimulateurGouttes() {
             </text>
           </svg>
 
-          <p className="text-center text-xs font-bold uppercase tracking-widest text-violet-500">
+          <p className="text-center text-xs font-bold uppercase tracking-widest text-[#765383]">
             Simulation pédagogique
           </p>
 
@@ -1073,29 +1073,29 @@ function SimulateurGouttes() {
 
           <div className="grid grid-cols-2 gap-3">
 
-            <div className="rounded-3xl bg-violet-50 p-5">
+            <div className="rounded-xl bg-[#f2ecf5] p-5">
 
-              <Clock className="h-5 w-5 text-violet-700" />
+              <Clock className="h-5 w-5 text-[#684775]" />
 
-              <p className="mt-3 text-xs font-bold text-slate-500">
+              <p className="mt-3 text-xs font-bold text-[#6d6073]">
                 Temps restant
               </p>
 
-              <p className="mt-1 text-3xl font-black text-violet-800">
+              <p className="mt-1 text-3xl font-bold text-[#493056]">
                 {Math.max(0, Math.ceil(15 - temps))} s
               </p>
 
             </div>
 
-            <div className="rounded-3xl bg-pink-50 p-5">
+            <div className="rounded-xl bg-[#f7eced] p-5">
 
-              <Droplets className="h-5 w-5 text-pink-700" />
+              <Droplets className="h-5 w-5 text-[#925064]" />
 
-              <p className="mt-3 text-xs font-bold text-slate-500">
+              <p className="mt-3 text-xs font-bold text-[#6d6073]">
                 Gouttes comptées
               </p>
 
-              <p className="mt-1 text-3xl font-black text-pink-700">
+              <p className="mt-1 text-3xl font-bold text-[#925064]">
                 {gouttesCompte}
               </p>
 
@@ -1103,10 +1103,10 @@ function SimulateurGouttes() {
 
           </div>
 
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-violet-100">
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#e4d9ed]">
 
             <div
-              className="h-full rounded-full bg-violet-700"
+              className="h-full rounded-full bg-[#654577]"
               style={{ width: `${(temps / 15) * 100}%` }}
             />
 
@@ -1118,7 +1118,7 @@ function SimulateurGouttes() {
               type="button"
               disabled={actif}
               onClick={commencer}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-violet-800 px-4 py-3 text-sm font-extrabold text-white transition hover:bg-violet-900 disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#33213e] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#60406f] disabled:opacity-40"
             >
               <Play className="h-4 w-4" />
               Commencer
@@ -1128,7 +1128,7 @@ function SimulateurGouttes() {
               type="button"
               disabled={!actif}
               onClick={() => setGouttesCompte((n) => n + 1)}
-              className="rounded-2xl bg-pink-100 px-4 py-3 text-sm font-extrabold text-pink-800 transition hover:bg-pink-200 disabled:opacity-40"
+              className="rounded-2xl bg-[#f1dfe2] px-4 py-3 text-sm font-semibold text-[#854557] transition hover:bg-[#e9cdd3] disabled:opacity-40"
             >
               + 1 goutte
             </button>
@@ -1138,14 +1138,14 @@ function SimulateurGouttes() {
           <button
             type="button"
             onClick={reinitialiser}
-            className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-violet-700"
+            className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#684775]"
           >
             <RefreshCw className="h-4 w-4" />
             Recommencer
           </button>
 
           {actif && (
-            <p className="mt-4 rounded-2xl bg-violet-50 p-3 text-sm font-semibold text-violet-800">
+            <p className="mt-4 rounded-2xl bg-[#f2ecf5] p-3 text-sm font-semibold text-[#493056]">
               Clique sur + 1 goutte chaque fois qu'une goutte tombe.
             </p>
           )}
@@ -1158,9 +1158,9 @@ function SimulateurGouttes() {
           )}
 
           {termine && (
-            <div className="mt-5 rounded-3xl border border-violet-100 bg-violet-50 p-5">
+            <div className="mt-5 rounded-xl border border-[#ded4e1] bg-[#f2ecf5] p-5">
 
-              <p className="font-black text-slate-900">
+              <p className="font-bold text-[#33213e]">
                 Quel est le débit par minute ?
               </p>
 
@@ -1173,10 +1173,10 @@ function SimulateurGouttes() {
                   inputMode="decimal"
                   placeholder="Ta réponse"
                   aria-label="Débit en gouttes par minute"
-                  className="min-w-0 flex-1 rounded-xl border border-violet-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-violet-300"
+                  className="min-w-0 flex-1 rounded-xl border border-[#c8b7cf] bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-[#b49fbf]"
                 />
 
-                <span className="text-sm font-bold text-violet-800">
+                <span className="text-sm font-bold text-[#493056]">
                   gouttes/min
                 </span>
 
@@ -1187,7 +1187,7 @@ function SimulateurGouttes() {
                   type="button"
                   disabled={!Number.isFinite(lireNombre(reponse))}
                   onClick={() => setCorrige(true)}
-                  className="mt-3 w-full rounded-xl bg-violet-800 px-4 py-3 font-bold text-white disabled:opacity-40"
+                  className="mt-3 w-full rounded-full bg-[#33213e] px-4 py-3 font-bold text-white disabled:opacity-40"
                 >
                   Vérifier ma réponse
                 </button>
@@ -1202,7 +1202,7 @@ function SimulateurGouttes() {
                   }`}
                 >
 
-                  <p className="font-black">
+                  <p className="font-bold">
                     {bonneReponse
                       ? "Excellent travail !"
                       : "Vérifions ensemble ton calcul."}
@@ -1371,97 +1371,85 @@ export default function CalculsPage() {
     )?.nom || "Calcul de médicaments";
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#fbf8fd] text-slate-900">
+    <main className="min-h-screen overflow-hidden bg-[#fbf9f6] text-[#33213e]">
 
       <section className="relative mx-auto max-w-7xl px-4 py-8 md:px-8 md:py-14">
 
-        <div className="pointer-events-none absolute -right-40 top-0 h-[380px] w-[380px] rounded-full bg-violet-200/50 blur-3xl" />
 
-        <div className="pointer-events-none absolute -left-40 bottom-20 h-[340px] w-[340px] rounded-full bg-pink-100/70 blur-3xl" />
 
         <div className="relative z-10">
 
           <a
             href="/"
-            className="text-sm font-bold text-violet-700 transition hover:text-violet-950"
+            className="text-sm font-bold text-[#684775] transition hover:text-[#33213e]"
           >
             ← Retour à l'accueil
           </a>
 
           {/* EN-TÊTE */}
 
-          <section className="mt-6 rounded-[36px] border border-white/80 bg-white/75 p-6 shadow-sm backdrop-blur md:p-10">
+          <section
+            aria-labelledby="titre-calculs"
+            className="mt-6 grid overflow-hidden rounded-2xl bg-[#dfd4ee] lg:grid-cols-[1.3fr_0.7fr]"
+          >
+            <div className="flex flex-col justify-center px-6 py-10 sm:p-12 lg:p-14">
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#493056]">
+                <Calculator className="h-4 w-4" />
+                Laboratoire de calculs
+              </p>
 
-            <div className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-violet-700">
+              <h1
+                id="titre-calculs"
+                className="mt-5 text-[3.5rem] font-medium leading-[0.95] tracking-tight text-[#33213e] sm:text-[4.5rem] lg:text-[5.5rem]"
+                style={{ fontFamily: "var(--font-repere-serif, Georgia), serif" }}
+              >
+                Repère{" "}
+                <span className="italic">Calculs</span>
+              </h1>
 
-              <Calculator className="h-4 w-4" />
-
-              Laboratoire de calculs
-
+              <p className="mt-6 max-w-2xl text-base leading-7 text-[#493056] md:text-lg md:leading-8">
+                Développe ta confiance en calculs de médicaments,
+                du premier comprimé aux perfusions complexes.
+                Entraîne-toi à ton rythme avec des exercices
+                renouvelables et des corrections détaillées.
+              </p>
             </div>
 
-            <h1 className="mt-6 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl md:text-6xl">
-
-              Repère{" "}
-
-              <span className="bg-gradient-to-r from-violet-700 via-purple-500 to-pink-400 bg-clip-text text-transparent">
-
-                Calculs
-
-              </span>
-
-            </h1>
-
-            <div className="mt-4 h-px w-48 bg-gradient-to-r from-violet-300 via-pink-200 to-transparent" />
-
-            <p className="mt-5 max-w-3xl text-base leading-7 text-slate-600 md:text-lg md:leading-8">
-
-              Développe ta confiance en calculs de médicaments,
-              du premier comprimé aux perfusions complexes.
-              Entraîne-toi à ton rythme avec des exercices
-              renouvelables et des corrections détaillées.
-
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-2">
-
-              {[
-                "4 niveaux",
-                `${categories.length} catégories`,
-                "Exercices illimités",
-                "Corrections détaillées",
-              ].map((texte) => (
-
-                <span
-                  key={texte}
-                  className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-4 py-2 text-xs font-bold text-violet-800"
-                >
-                  <CheckCircle className="h-4 w-4" />
-                  {texte}
-                </span>
-
-              ))}
-
+            <div className="flex flex-col justify-center bg-[#493056] px-6 py-8 text-white sm:px-10 lg:p-12">
+              <ul className="divide-y divide-white/20">
+                {[
+                  "4 niveaux",
+                  `${categories.length} catégories`,
+                  "Exercices illimités",
+                  "Corrections détaillées",
+                ].map((texte) => (
+                  <li
+                    key={texte}
+                    className="flex items-center gap-3 py-4 text-sm font-medium sm:text-base"
+                  >
+                    <CheckCircle className="h-5 w-5 shrink-0 text-[#e4d9ed]" />
+                    {texte}
+                  </li>
+                ))}
+              </ul>
             </div>
-
           </section>
 
-
-<div className="mt-6 rounded-[32px] border border-violet-100 bg-gradient-to-br from-violet-100 via-white to-pink-50 p-6 shadow-sm md:p-8">
+<div className="mt-6 rounded-2xl border border-[#ded4e1] bg-[#f2ecf5] p-6 md:p-8">
 
   <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
 
     <div>
 
-      <p className="text-xs font-extrabold uppercase tracking-widest text-violet-700">
+      <p className="text-xs font-semibold uppercase tracking-widest text-[#684775]">
         Mode examen
       </p>
 
-      <h2 className="mt-2 text-2xl font-black text-slate-950">
+      <h2 className="mt-2 text-2xl font-bold text-[#33213e]">
         Prête à tester tes connaissances ?
       </h2>
 
-      <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
+      <p className="mt-2 max-w-xl text-sm leading-6 text-[#64566d]">
         Mets-toi au défi avec un examen pratique de 10,
         20 ou 30 questions et découvre les notions
         que tu dois retravailler.
@@ -1471,7 +1459,7 @@ export default function CalculsPage() {
 
     <a
       href="/calculs/examen"
-      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-violet-800 px-6 py-4 text-sm font-extrabold text-white shadow-lg shadow-violet-100 transition hover:bg-violet-900"
+      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#33213e] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#60406f]"
     >
       Commencer un examen →
     </a>
@@ -1487,10 +1475,11 @@ export default function CalculsPage() {
             <button
               type="button"
               onClick={() => setMode("exercices")}
-              className={`flex items-center justify-center gap-3 rounded-3xl p-5 font-extrabold transition ${
+              aria-pressed={mode === "exercices"}
+              className={`flex items-center justify-center gap-3 rounded-xl p-5 font-semibold transition ${
                 mode === "exercices"
-                  ? "bg-violet-800 text-white shadow-lg shadow-violet-200"
-                  : "border border-violet-100 bg-white text-violet-800 hover:bg-violet-50"
+                  ? "bg-[#33213e] text-white"
+                  : "border border-[#ded4e1] bg-white text-[#493056] hover:bg-[#f2ecf5]"
               }`}
             >
 
@@ -1503,7 +1492,7 @@ export default function CalculsPage() {
           
             <a
   href="/calculs/simulateur"
-  className="flex items-center justify-center gap-3 rounded-3xl border border-violet-100 bg-white p-5 font-extrabold text-violet-800 transition hover:bg-violet-50"
+  className="flex items-center justify-center gap-3 rounded-xl border border-[#ded4e1] bg-white p-5 font-semibold text-[#493056] transition hover:bg-[#f2ecf5]"
 >
   <Syringe className="h-5 w-5" />
 
@@ -1530,11 +1519,11 @@ export default function CalculsPage() {
 
               <section className="mt-8">
 
-                <h2 className="text-2xl font-black text-slate-950">
+                <h2 className="text-2xl font-bold text-[#33213e]">
                   Choisis ton niveau
                 </h2>
 
-                <p className="mt-2 text-sm text-slate-500">
+                <p className="mt-2 text-sm text-[#6d6073]">
                   Commence par les bases ou relève un nouveau défi.
                 </p>
 
@@ -1547,13 +1536,14 @@ export default function CalculsPage() {
                       <button
                         type="button"
                         key={item.id}
+                        aria-pressed={niveau === item.id}
                         onClick={() =>
                           changerNiveau(item.id)
                         }
-                        className={`rounded-[28px] border p-4 text-left transition md:p-6 ${
+                        className={`rounded-xl border p-4 text-left transition md:p-6 ${
                           niveau === item.id
-                            ? "border-violet-400 bg-white shadow-lg shadow-violet-100 ring-2 ring-violet-200"
-                            : "border-white bg-white/75 hover:border-violet-200"
+                            ? "border-[#79558b] bg-[#f2ecf5] ring-2 ring-[#c8b7cf]"
+                            : "border-[#ded4e1] bg-white hover:border-[#c8b7cf]"
                         }`}
                       >
 
@@ -1565,19 +1555,19 @@ export default function CalculsPage() {
 
                         </div>
 
-                        <p className="mt-4 text-xs font-bold uppercase tracking-widest text-slate-400">
+                        <p className="mt-4 text-xs font-bold uppercase tracking-widest text-[#78697f]">
 
                           Niveau {item.id}
 
                         </p>
 
-                        <p className="mt-1 text-lg font-black text-slate-950">
+                        <p className="mt-1 text-lg font-bold text-[#33213e]">
 
                           {item.nom}
 
                         </p>
 
-                        <p className="mt-2 text-xs leading-5 text-slate-500">
+                        <p className="mt-2 text-xs leading-5 text-[#6d6073]">
 
                           {item.description}
 
@@ -1595,25 +1585,25 @@ export default function CalculsPage() {
 
               <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_0.6fr]">
 
-                <section className="rounded-[36px] border border-white/80 bg-white/85 p-5 shadow-xl shadow-violet-100 md:p-8">
+                <section className="rounded-2xl border border-[#ded4e1] bg-white p-5 md:p-8">
 
                   <div className="flex items-center gap-3">
 
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-100">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e4d9ed]">
 
-                      <BookOpen className="h-6 w-6 text-violet-800" />
+                      <BookOpen className="h-6 w-6 text-[#493056]" />
 
                     </div>
 
                     <div>
 
-                      <h2 className="text-2xl font-black text-slate-950">
+                      <h2 className="text-2xl font-bold text-[#33213e]">
 
                         À toi de jouer !
 
                       </h2>
 
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="mt-1 text-sm text-[#6d6073]">
 
                         Exerce ton raisonnement mathématique.
 
@@ -1627,7 +1617,7 @@ export default function CalculsPage() {
 
                   <label
                     htmlFor="categorie"
-                    className="mt-6 block text-xs font-extrabold uppercase tracking-widest text-violet-700"
+                    className="mt-6 block text-xs font-semibold uppercase tracking-widest text-[#684775]"
                   >
 
                     Catégorie d'exercices
@@ -1640,7 +1630,7 @@ export default function CalculsPage() {
                     onChange={(e) =>
                       changerCategorie(e.target.value)
                     }
-                    className="mt-2 w-full rounded-2xl border border-violet-100 bg-white p-4 text-sm font-semibold text-slate-700 outline-none focus:ring-4 focus:ring-violet-100"
+                    className="mt-2 w-full rounded-2xl border border-[#ded4e1] bg-white p-4 text-sm font-semibold text-[#493056] outline-none focus:ring-4 focus:ring-[#e4d9ed]"
                   >
 
                     <option value="mixte">
@@ -1661,17 +1651,17 @@ export default function CalculsPage() {
 
                   {exercice && (
 
-                    <div className="mt-6 rounded-[30px] bg-gradient-to-br from-violet-50 via-white to-pink-50 p-5 md:p-7">
+                    <div className="mt-6 rounded-xl border border-[#ded4e1] bg-[#f5eff7] p-5 md:p-7">
 
                       <div className="flex flex-wrap items-center justify-between gap-2">
 
-                        <span className="rounded-full bg-violet-100 px-4 py-2 text-xs font-extrabold text-violet-800">
+                        <span className="rounded-full bg-[#e4d9ed] px-4 py-2 text-xs font-semibold text-[#493056]">
 
                           {nomCategorie}
 
                         </span>
 
-                        <span className="text-xs font-semibold text-slate-400">
+                        <span className="text-xs font-semibold text-[#78697f]">
 
                           Exercice {total + (corrige ? 0 : 1)}
 
@@ -1679,13 +1669,13 @@ export default function CalculsPage() {
 
                       </div>
 
-                      <p className="mt-6 text-lg font-bold leading-8 text-slate-900 md:text-xl">
+                      <p className="mt-6 text-lg font-bold leading-8 text-[#33213e] md:text-xl">
 
                         {exercice.question}
 
                       </p>
 
-                      <p className="mt-4 text-xs font-medium leading-5 text-slate-500">
+                      <p className="mt-4 text-xs font-medium leading-5 text-[#6d6073]">
 
                         {exercice.decimales === 0
                           ? "Arrondis ta réponse à l'entier le plus proche."
@@ -1709,7 +1699,7 @@ export default function CalculsPage() {
 
                         <label
                           htmlFor="reponse"
-                          className="text-sm font-extrabold text-slate-700"
+                          className="text-sm font-semibold text-[#493056]"
                         >
 
                           Ta réponse
@@ -1728,10 +1718,10 @@ export default function CalculsPage() {
                             inputMode="decimal"
                             autoComplete="off"
                             placeholder="Ex. 2,5"
-                            className="min-w-0 flex-1 rounded-2xl border border-violet-200 bg-white px-5 py-4 text-xl font-black text-violet-900 outline-none focus:ring-4 focus:ring-violet-100 disabled:bg-slate-50"
+                            className="min-w-0 flex-1 rounded-2xl border border-[#c8b7cf] bg-white px-5 py-4 text-xl font-bold text-[#33213e] outline-none focus:ring-4 focus:ring-[#e4d9ed] disabled:bg-[#f6f3f0]"
                           />
 
-                          <span className="rounded-xl bg-white px-3 py-3 text-sm font-bold text-violet-800">
+                          <span className="rounded-xl bg-white px-3 py-3 text-sm font-bold text-[#493056]">
 
                             {exercice.unite}
 
@@ -1746,7 +1736,7 @@ export default function CalculsPage() {
                             disabled={
                               !Number.isFinite(reponseNumerique)
                             }
-                            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-800 px-6 py-4 font-extrabold text-white shadow-lg shadow-violet-100 transition hover:bg-violet-900 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#33213e] px-6 py-4 font-semibold text-white transition hover:bg-[#60406f] disabled:cursor-not-allowed disabled:opacity-40"
                           >
 
                             Valider ma réponse
@@ -1768,7 +1758,7 @@ export default function CalculsPage() {
                           <button
                             type="button"
                             onClick={() => setIndice(!indice)}
-                            className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-violet-700 transition hover:text-violet-950"
+                            className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#684775] transition hover:text-[#33213e]"
                           >
 
                             <Lightbulb className="h-4 w-4" />
@@ -1813,7 +1803,7 @@ export default function CalculsPage() {
                         >
 
                           <div
-                            className={`rounded-3xl p-5 ${
+                            className={`rounded-xl p-5 ${
                               bonneReponse
                                 ? "bg-emerald-50 text-emerald-800"
                                 : "bg-red-50 text-red-800"
@@ -1832,7 +1822,7 @@ export default function CalculsPage() {
 
                               )}
 
-                              <p className="text-lg font-black">
+                              <p className="text-lg font-bold">
 
                                 {bonneReponse
                                   ? "Excellente réponse !"
@@ -1856,7 +1846,7 @@ export default function CalculsPage() {
 
                             </p>
 
-                            <p className="mt-2 text-3xl font-black">
+                            <p className="mt-2 text-3xl font-bold">
 
                               {format(exercice.reponse)}{" "}
                               {exercice.unite}
@@ -1865,9 +1855,9 @@ export default function CalculsPage() {
 
                           </div>
 
-                          <div className="mt-5 rounded-3xl border border-violet-100 bg-white p-5">
+                          <div className="mt-5 rounded-xl border border-[#ded4e1] bg-white p-5">
 
-                            <p className="flex items-center gap-2 font-black text-violet-800">
+                            <p className="flex items-center gap-2 font-bold text-[#493056]">
 
                               <Calculator className="h-5 w-5" />
 
@@ -1875,13 +1865,13 @@ export default function CalculsPage() {
 
                             </p>
 
-                            <p className="mt-3 rounded-xl bg-violet-50 p-4 text-sm font-bold leading-6 text-violet-900">
+                            <p className="mt-3 rounded-xl bg-[#f2ecf5] p-4 text-sm font-bold leading-6 text-[#33213e]">
 
                               {exercice.formule}
 
                             </p>
 
-                            <h3 className="mt-5 font-black text-slate-900">
+                            <h3 className="mt-5 font-bold text-[#33213e]">
 
                               Démarche de résolution
 
@@ -1897,13 +1887,13 @@ export default function CalculsPage() {
                                     className="flex items-start gap-3"
                                   >
 
-                                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-black text-violet-800">
+                                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e4d9ed] text-xs font-bold text-[#493056]">
 
                                       {index + 1}
 
                                     </span>
 
-                                    <p className="pt-1 text-sm leading-6 text-slate-600">
+                                    <p className="pt-1 text-sm leading-6 text-[#64566d]">
 
                                       {etape}
 
@@ -1916,9 +1906,9 @@ export default function CalculsPage() {
 
                             </div>
 
-                            <div className="mt-5 rounded-2xl bg-violet-50 p-4">
+                            <div className="mt-5 rounded-2xl bg-[#f2ecf5] p-4">
 
-                              <p className="text-sm font-bold text-violet-800">
+                              <p className="text-sm font-bold text-[#493056]">
 
                                 Résultat final :{" "}
                                 {format(exercice.reponse)}{" "}
@@ -1935,7 +1925,7 @@ export default function CalculsPage() {
                             onClick={() =>
                               nouvelExercice(niveau, categorie)
                             }
-                            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-800 px-6 py-4 font-extrabold text-white transition hover:bg-violet-900"
+                            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#33213e] px-6 py-4 font-semibold text-white transition hover:bg-[#60406f]"
                           >
 
                             Exercice suivant
@@ -1961,7 +1951,7 @@ export default function CalculsPage() {
                       onClick={() =>
                         nouvelExercice(niveau, categorie)
                       }
-                      className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition hover:text-violet-800"
+                      className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#6d6073] transition hover:text-[#493056]"
                     >
 
                       <RefreshCw className="h-4 w-4" />
@@ -1978,17 +1968,17 @@ export default function CalculsPage() {
 
                 <aside className="space-y-5">
 
-                  <section className="rounded-[32px] border border-white/80 bg-white/85 p-5 shadow-sm md:p-6">
+                  <section className="rounded-2xl border border-[#ded4e1] bg-white p-5 md:p-6">
 
-                    <p className="flex items-center gap-2 text-lg font-black text-slate-950">
+                    <p className="flex items-center gap-2 text-lg font-bold text-[#33213e]">
 
-                      <Trophy className="h-6 w-6 text-violet-800" />
+                      <Trophy className="h-6 w-6 text-[#493056]" />
 
                       Ma progression
 
                     </p>
 
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-2 text-xs text-[#6d6073]">
 
                       Statistiques de ta session actuelle.
 
@@ -1996,17 +1986,17 @@ export default function CalculsPage() {
 
                     <div className="mt-5 grid grid-cols-2 gap-3">
 
-                      <div className="rounded-2xl bg-violet-50 p-4">
+                      <div className="rounded-2xl bg-[#f2ecf5] p-4">
 
-                        <Calculator className="h-5 w-5 text-violet-700" />
+                        <Calculator className="h-5 w-5 text-[#684775]" />
 
-                        <p className="mt-3 text-xs font-bold text-slate-500">
+                        <p className="mt-3 text-xs font-bold text-[#6d6073]">
 
                           Exercices
 
                         </p>
 
-                        <p className="mt-1 text-3xl font-black text-violet-800">
+                        <p className="mt-1 text-3xl font-bold text-[#493056]">
 
                           {total}
 
@@ -2018,13 +2008,13 @@ export default function CalculsPage() {
 
                         <CheckCircle className="h-5 w-5 text-emerald-700" />
 
-                        <p className="mt-3 text-xs font-bold text-slate-500">
+                        <p className="mt-3 text-xs font-bold text-[#6d6073]">
 
                           Réussis
 
                         </p>
 
-                        <p className="mt-1 text-3xl font-black text-emerald-700">
+                        <p className="mt-1 text-3xl font-bold text-emerald-700">
 
                           {bonnesReponses}
 
@@ -2032,17 +2022,17 @@ export default function CalculsPage() {
 
                       </div>
 
-                      <div className="rounded-2xl bg-pink-50 p-4">
+                      <div className="rounded-2xl bg-[#f7eced] p-4">
 
-                        <XCircle className="h-5 w-5 text-pink-700" />
+                        <XCircle className="h-5 w-5 text-[#925064]" />
 
-                        <p className="mt-3 text-xs font-bold text-slate-500">
+                        <p className="mt-3 text-xs font-bold text-[#6d6073]">
 
                           À revoir
 
                         </p>
 
-                        <p className="mt-1 text-3xl font-black text-pink-700">
+                        <p className="mt-1 text-3xl font-bold text-[#925064]">
 
                           {total - bonnesReponses}
 
@@ -2054,13 +2044,13 @@ export default function CalculsPage() {
 
                         <Target className="h-5 w-5 text-amber-700" />
 
-                        <p className="mt-3 text-xs font-bold text-slate-500">
+                        <p className="mt-3 text-xs font-bold text-[#6d6073]">
 
                           Précision
 
                         </p>
 
-                        <p className="mt-1 text-3xl font-black text-amber-700">
+                        <p className="mt-1 text-3xl font-bold text-amber-700">
 
                           {total > 0 ? `${precision}%` : "—"}
 
@@ -2070,10 +2060,10 @@ export default function CalculsPage() {
 
                     </div>
 
-                    <div className="mt-5 h-3 overflow-hidden rounded-full bg-violet-100">
+                    <div className="mt-5 h-3 overflow-hidden rounded-full bg-[#e4d9ed]">
 
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-violet-700 to-purple-400 transition-all duration-500"
+                        className="h-full rounded-full bg-[#79558b] transition-all duration-500"
                         style={{
                           width: `${precision}%`,
                         }}
@@ -2081,7 +2071,7 @@ export default function CalculsPage() {
 
                     </div>
 
-                    <p className="mt-3 text-xs leading-6 text-slate-500">
+                    <p className="mt-3 text-xs leading-6 text-[#6d6073]">
 
                       Continue de pratiquer pour améliorer
                       ta précision et ta confiance.
@@ -2092,9 +2082,9 @@ export default function CalculsPage() {
 
                   {/* COMPÉTENCES PAR CATÉGORIE */}
 
-                  <section className="rounded-[32px] border border-white/80 bg-white/85 p-5 shadow-sm md:p-6">
+                  <section className="rounded-2xl border border-[#ded4e1] bg-white p-5 md:p-6">
 
-                    <h3 className="text-lg font-black text-slate-950">
+                    <h3 className="text-lg font-bold text-[#33213e]">
 
                       Mes compétences
 
@@ -2118,13 +2108,13 @@ export default function CalculsPage() {
 
                             <div className="flex items-start justify-between gap-2">
 
-                              <p className="text-xs font-bold text-slate-600">
+                              <p className="text-xs font-bold text-[#64566d]">
 
                                 {item.nom}
 
                               </p>
 
-                              <span className="shrink-0 text-xs font-black text-violet-700">
+                              <span className="shrink-0 text-xs font-bold text-[#684775]">
 
                                 {stat ? `${taux}%` : "—"}
 
@@ -2132,14 +2122,14 @@ export default function CalculsPage() {
 
                             </div>
 
-                            <div className="mt-2 h-2 overflow-hidden rounded-full bg-violet-100">
+                            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e4d9ed]">
 
                               <div
                                 className={`h-full rounded-full transition-all ${
                                   taux >= 80
                                     ? "bg-emerald-500"
                                     : taux >= 50
-                                      ? "bg-violet-600"
+                                      ? "bg-[#79558b]"
                                       : "bg-amber-400"
                                 }`}
                                 style={{ width: `${taux}%` }}
@@ -2149,7 +2139,7 @@ export default function CalculsPage() {
 
                             {stat && (
 
-                              <p className="mt-1 text-[10px] text-slate-400">
+                              <p className="mt-1 text-[10px] text-[#78697f]">
 
                                 {stat.bonnes}/{stat.total} réussis
 
@@ -2168,9 +2158,9 @@ export default function CalculsPage() {
 
                   {/* ASTUCE */}
 
-                  <section className="rounded-[32px] bg-gradient-to-br from-violet-100 via-white to-pink-50 p-6">
+                  <section className="rounded-2xl bg-[#e4d9ed] p-6">
 
-                    <p className="flex items-center gap-2 font-black text-violet-800">
+                    <p className="flex items-center gap-2 font-bold text-[#493056]">
 
                       <Sparkles className="h-5 w-5" />
 
@@ -2178,7 +2168,7 @@ export default function CalculsPage() {
 
                     </p>
 
-                    <p className="mt-3 text-sm leading-6 text-slate-600">
+                    <p className="mt-3 text-sm leading-6 text-[#64566d]">
 
                       Avant de commencer un calcul, identifie
                       toujours la dose demandée, la concentration
@@ -2200,21 +2190,21 @@ export default function CalculsPage() {
 
           {/* AVERTISSEMENT ÉDUCATIF */}
 
-          <section className="mt-8 rounded-[28px] border border-violet-100 bg-violet-50 p-5 md:p-6">
+          <section className="mt-8 rounded-xl border border-[#ded4e1] bg-[#f2ecf5] p-5 md:p-6">
 
             <div className="flex items-start gap-3">
 
-              <ShieldCheck className="h-6 w-6 shrink-0 text-violet-800" />
+              <ShieldCheck className="h-6 w-6 shrink-0 text-[#493056]" />
 
               <div>
 
-                <p className="font-black text-violet-800">
+                <p className="font-bold text-[#493056]">
 
                   Outil éducatif
 
                 </p>
 
-                <p className="mt-2 text-sm leading-6 text-slate-600">
+                <p className="mt-2 text-sm leading-6 text-[#64566d]">
 
                   Toutes les situations, concentrations et
                   ordonnances présentées sont fictives et destinées
@@ -2231,7 +2221,7 @@ export default function CalculsPage() {
 
                 </p>
 
-                <p className="mt-4 text-xs leading-6 text-slate-500">
+                <p className="mt-4 text-xs leading-6 text-[#6d6073]">
 
                   Références pédagogiques :{" "}
 
@@ -2239,7 +2229,7 @@ export default function CalculsPage() {
                     href="https://www.ncbi.nlm.nih.gov/books/NBK596732/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-violet-800 underline"
+                    className="font-bold text-[#493056] underline"
                   >
                     Open RN — Nursing Skills, Math Calculations
                   </a>
@@ -2250,7 +2240,7 @@ export default function CalculsPage() {
                     href="https://openstax.org/books/clinical-nursing-skills/pages/11-2-dosing"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-violet-800 underline"
+                    className="font-bold text-[#493056] underline"
                   >
                     OpenStax — Clinical Nursing Skills
                   </a>
@@ -2261,7 +2251,7 @@ export default function CalculsPage() {
                     href="https://recursos.opas.org.br/en/tools/body-surface-area"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-violet-800 underline"
+                    className="font-bold text-[#493056] underline"
                   >
                     OPS — Surface corporelle
                   </a>
