@@ -55,14 +55,14 @@ export default function Home() {
 
         <div className={styles.heroImage}>
           <Image
-            src="/images/repere-hero.png"
-            width={1122}
-            height={1402}
-            priority
-            sizes="(max-width: 740px) 100vw, 50vw"
-            alt="Deux étudiantes en soins infirmiers en uniformes mauves."
-            className={styles.campaignImage}
-          />
+  src="/images/repere-hero.png"
+  width={1122}
+  height={1402}
+  unoptimized
+  priority
+  alt="Deux étudiantes en soins infirmiers"
+  className={styles.campaignImage}
+/>
         </div>
       </section>
 
