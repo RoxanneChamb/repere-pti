@@ -22,12 +22,11 @@ import {
   Calculator,
   ChevronDown,
   FolderOpen,
+  FlaskConical,
   type LucideIcon,
 } from "lucide-react";
 
-// =====================================================
 // TYPES
-// =====================================================
 
 type Outil = {
   href: string;
@@ -38,9 +37,7 @@ type Outil = {
   nouveau?: boolean;
 };
 
-// =====================================================
 // OUTILS
-// =====================================================
 
 const groupes: { titre: string; outils: Outil[] }[] = [
   {
@@ -78,6 +75,13 @@ const groupes: { titre: string; outils: Outil[] }[] = [
         premium: true,
         nouveau: true,
       },
+      {
+        href: "/bilans",
+        label: "Repère Bilans",
+        description: "Comprends et interprète les analyses sanguines.",
+        icon: FlaskConical,
+        nouveau: true,
+      },
     ],
   },
 ];
@@ -98,9 +102,7 @@ const liens = [
 const focus =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9366c3] focus-visible:ring-offset-2";
 
-// =====================================================
 // COMPOSANT LIEN OUTIL
-// =====================================================
 
 function LienOutil({
   outil,
@@ -118,24 +120,24 @@ function LienOutil({
       href={outil.href}
       onClick={fermerMenus}
       aria-current={actif ? "page" : undefined}
-      className={`
-        group flex items-start gap-3 rounded-xl
-        px-3 py-3 transition ${focus}
-        ${
-          actif
-            ? "bg-[#e8ddef]"
-            : "hover:bg-[#f1eaf4]"
-        }
-      `}
+      className={`group flex items-start gap-3 rounded-xl px-3 py-3 transition ${focus} ${
+        actif
+          ? "bg-[#e8ddef]"
+          : "hover:bg-[#f1eaf4]"
+      }`}
     >
+
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#e4d9ed] text-[#493056]">
+
         <Icon
           className="h-5 w-5"
           aria-hidden="true"
         />
+
       </div>
 
       <div className="min-w-0 flex-1">
+
         <div className="flex flex-wrap items-center gap-1.5">
 
           <span className="text-sm font-bold text-[#33213e]">
@@ -160,17 +162,16 @@ function LienOutil({
         <p className="mt-1 text-[13px] leading-5 text-[#64566d]">
           {outil.description}
         </p>
+
       </div>
+
     </Link>
   );
 }
 
-// =====================================================
 // NAVBAR
-// =====================================================
 
 export default function Navbar() {
-
   const [connecte, setConnecte] = useState(false);
   const [menuOuvert, setMenuOuvert] = useState(false);
   const [outilsOuverts, setOutilsOuverts] = useState(false);
@@ -182,9 +183,7 @@ export default function Navbar() {
 
   const pathname = usePathname();
 
-  // ===================================================
   // AUTHENTIFICATION SUPABASE
-  // ===================================================
 
   useEffect(() => {
     let actif = true;
@@ -217,9 +216,7 @@ export default function Navbar() {
     };
   }, []);
 
-  // ===================================================
   // FERMETURE DES MENUS
-  // ===================================================
 
   const fermerMenus = () => {
     setMenuOuvert(false);
@@ -265,11 +262,7 @@ export default function Navbar() {
       setMenuOuvert(false);
     };
 
-    document.addEventListener(
-      "pointerdown",
-      clicExterieur
-    );
-
+    document.addEventListener("pointerdown", clicExterieur);
     document.addEventListener("keydown", echap);
 
     return () => {
@@ -282,18 +275,13 @@ export default function Navbar() {
     };
   }, [outilsOuverts, menuOuvert]);
 
-  // ===================================================
   // DÉCONNEXION
-  // ===================================================
 
   const deconnexion = async () => {
     const { error } = await supabase.auth.signOut();
 
     if (error) {
-      console.error(
-        "Erreur déconnexion :",
-        error.message
-      );
+      console.error("Erreur déconnexion :", error.message);
       return;
     }
 
@@ -301,37 +289,31 @@ export default function Navbar() {
     window.location.href = "/";
   };
 
-  // ===================================================
   // PAGE ACTIVE
-  // ===================================================
 
   const estActif = (href: string) =>
     pathname === href ||
-    (href !== "/" && pathname.startsWith(`${href}/`));
+    (href !== "/" &&
+      (pathname?.startsWith(`${href}/`) ?? false));
 
   const outilActif = groupes.some((groupe) =>
-    groupe.outils.some((outil) =>
-      estActif(outil.href)
-    )
+    groupe.outils.some((outil) => estActif(outil.href))
   );
 
   const styleLien = (actif: boolean) =>
-    `
-      inline-flex items-center gap-1.5 rounded-md
-      px-3 py-2.5 text-sm font-semibold transition
-      ${focus}
-      ${
-        actif
-          ? "text-[#33213e] underline underline-offset-[7px]"
-          : "text-[#64566d] hover:text-[#33213e]"
-      }
-    `;
+    `inline-flex items-center gap-1.5 rounded-md px-3 py-2.5 text-sm font-semibold transition ${focus} ${
+      actif
+        ? "text-[#33213e] underline underline-offset-[7px]"
+        : "text-[#64566d] hover:text-[#33213e]"
+    }`;
 
   return (
+
     <header
       ref={headerRef}
       className="sticky top-0 z-50 border-b border-[#e2dbe4] bg-[#fbf9f6] text-[#33213e]"
     >
+
       <div className="mx-auto flex h-[72px] max-w-[1560px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
 
         {/* LOGO */}
@@ -343,6 +325,7 @@ export default function Navbar() {
           aria-current={estActif("/") ? "page" : undefined}
           className={`flex shrink-0 items-center gap-2.5 rounded-md ${focus}`}
         >
+
           <Image
             src="/icon-192.png"
             alt=""
@@ -352,11 +335,15 @@ export default function Navbar() {
           />
 
           <span className="whitespace-nowrap text-[1.35rem] font-extrabold tracking-[-0.065em]">
+
             Repère{" "}
+
             <span className="text-[#79558b]">
               PTI
             </span>
+
           </span>
+
         </Link>
 
         {/* NAVIGATION ORDINATEUR */}
@@ -366,12 +353,13 @@ export default function Navbar() {
           className="hidden items-center gap-3 lg:flex"
         >
 
-          {/* MENU DÉROULANT OUTILS */}
+          {/* MENU OUTILS */}
 
           <div
             ref={menuOutilsRef}
             className="relative"
           >
+
             <button
               ref={boutonOutilsRef}
               type="button"
@@ -388,6 +376,7 @@ export default function Navbar() {
                 outilsOuverts || outilActif
               )}
             >
+
               Outils
 
               <ChevronDown
@@ -396,16 +385,20 @@ export default function Navbar() {
                   outilsOuverts ? "rotate-180" : ""
                 }`}
               />
+
             </button>
 
             {outilsOuverts && (
+
               <div
                 id="menu-outils-desktop"
-                className="absolute left-1/2 top-full mt-4 w-[min(640px,85vw)] -translate-x-1/2 rounded-xl border border-[#e2dbe4] bg-[#fbf9f6] p-5 shadow-[0_20px_48px_#33213e1a]"
+                className="absolute left-1/2 top-full mt-4 w-[min(680px,85vw)] -translate-x-1/2 rounded-xl border border-[#e2dbe4] bg-[#fbf9f6] p-5 shadow-[0_20px_48px_#33213e1a]"
               >
+
                 <div className="grid grid-cols-2 gap-5">
 
                   {groupes.map((groupe) => (
+
                     <section key={groupe.titre}>
 
                       <p className="mb-3 px-3 text-xs font-bold uppercase tracking-[0.12em] text-[#79558b]">
@@ -413,15 +406,18 @@ export default function Navbar() {
                       </p>
 
                       {groupe.outils.map((outil) => (
+
                         <LienOutil
                           key={outil.href}
                           outil={outil}
                           actif={estActif(outil.href)}
                           fermerMenus={fermerMenus}
                         />
+
                       ))}
 
                     </section>
+
                   ))}
 
                 </div>
@@ -431,21 +427,26 @@ export default function Navbar() {
                   onClick={fermerMenus}
                   className={`mt-4 flex items-center gap-2 border-t border-[#e2dbe4] px-3 pt-4 text-sm font-semibold text-[#64566d] transition hover:text-[#33213e] ${focus}`}
                 >
+
                   <Smartphone
                     className="h-4 w-4"
                     aria-hidden="true"
                   />
 
                   Installer Repère PTI
+
                 </Link>
 
               </div>
+
             )}
+
           </div>
 
           {/* MES PTI ET RESSOURCES */}
 
           {liens.map((lien) => (
+
             <Link
               key={lien.href}
               href={lien.href}
@@ -459,6 +460,7 @@ export default function Navbar() {
             >
               {lien.label}
             </Link>
+
           ))}
 
           {/* PREMIUM */}
@@ -471,12 +473,14 @@ export default function Navbar() {
             }
             className={`ml-1 inline-flex items-center gap-2 rounded-full bg-[#493056] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#60406f] ${focus}`}
           >
+
             <Crown
               className="h-4 w-4"
               aria-hidden="true"
             />
 
             Premium
+
           </Link>
 
         </nav>
@@ -486,7 +490,9 @@ export default function Navbar() {
         <div className="hidden shrink-0 items-center gap-3 lg:flex">
 
           {connecte ? (
+
             <>
+
               <Link
                 href="/dashboard"
                 onClick={fermerMenus}
@@ -495,16 +501,16 @@ export default function Navbar() {
                     ? "page"
                     : undefined
                 }
-                className={styleLien(
-                  estActif("/dashboard")
-                )}
+                className={styleLien(estActif("/dashboard"))}
               >
+
                 <LayoutDashboard
                   className="h-4 w-4"
                   aria-hidden="true"
                 />
 
                 Mon espace
+
               </Link>
 
               <button
@@ -514,13 +520,18 @@ export default function Navbar() {
                 aria-label="Se déconnecter"
                 className={`grid h-10 w-10 place-items-center rounded-full border border-[#d8cadf] transition hover:bg-[#f2e4e8] hover:text-[#8c3647] ${focus}`}
               >
+
                 <LogOut
                   className="h-4 w-4"
                   aria-hidden="true"
                 />
+
               </button>
+
             </>
+
           ) : (
+
             <Link
               href="/login"
               onClick={fermerMenus}
@@ -533,6 +544,7 @@ export default function Navbar() {
             >
               Connexion
             </Link>
+
           )}
 
         </div>
@@ -542,17 +554,21 @@ export default function Navbar() {
         <div className="flex items-center gap-2 lg:hidden">
 
           {connecte && (
+
             <Link
               href="/dashboard"
               onClick={fermerMenus}
               aria-label="Mon tableau de bord"
               className={`grid h-11 w-11 place-items-center rounded-full hover:bg-[#e9dff0] ${focus}`}
             >
+
               <LayoutDashboard
                 className="h-5 w-5"
                 aria-hidden="true"
               />
+
             </Link>
+
           )}
 
           <button
@@ -575,21 +591,27 @@ export default function Navbar() {
             }
             className={`grid h-11 w-11 place-items-center rounded-full border border-[#d8cadf] transition hover:bg-[#e9dff0] ${focus}`}
           >
+
             {menuOuvert ? (
+
               <X className="h-5 w-5" />
+
             ) : (
+
               <Menu className="h-5 w-5" />
+
             )}
+
           </button>
 
         </div>
+
       </div>
 
-      {/* ============================================= */}
       {/* MENU MOBILE */}
-      {/* ============================================= */}
 
       {menuOuvert && (
+
         <nav
           id="navigation-mobile"
           aria-label="Navigation mobile"
@@ -604,34 +626,42 @@ export default function Navbar() {
             }
             className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold hover:bg-[#eee5f1] ${focus}`}
           >
+
             <Home
               className="h-5 w-5"
               aria-hidden="true"
             />
 
             Accueil
+
           </Link>
 
           {/* OUTILS MOBILES */}
 
           {groupes.map((groupe) => (
+
             <section
               key={groupe.titre}
               className="mt-5"
             >
+
               <p className="mb-2 px-3 text-xs font-bold uppercase tracking-[0.12em] text-[#79558b]">
                 {groupe.titre}
               </p>
 
               {groupe.outils.map((outil) => (
+
                 <LienOutil
                   key={outil.href}
                   outil={outil}
                   actif={estActif(outil.href)}
                   fermerMenus={fermerMenus}
                 />
+
               ))}
+
             </section>
+
           ))}
 
           {/* AUTRES LIENS */}
@@ -639,9 +669,11 @@ export default function Navbar() {
           <section className="mt-5 space-y-1 border-t border-[#e2dbe4] pt-4">
 
             {liens.map((lien) => {
+
               const Icon = lien.icon;
 
               return (
+
                 <Link
                   key={lien.href}
                   href={lien.href}
@@ -657,14 +689,18 @@ export default function Navbar() {
                       : ""
                   }`}
                 >
+
                   <Icon
                     className="h-5 w-5"
                     aria-hidden="true"
                   />
 
                   {lien.label}
+
                 </Link>
+
               );
+
             })}
 
             <Link
@@ -672,12 +708,14 @@ export default function Navbar() {
               onClick={fermerMenus}
               className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold hover:bg-[#eee5f1] ${focus}`}
             >
+
               <Smartphone
                 className="h-5 w-5"
                 aria-hidden="true"
               />
 
               Installer l’application
+
             </Link>
 
           </section>
@@ -691,27 +729,33 @@ export default function Navbar() {
               onClick={fermerMenus}
               className={`flex items-center justify-center gap-2 rounded-full bg-[#493056] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#60406f] ${focus}`}
             >
+
               <Crown
                 className="h-4 w-4"
                 aria-hidden="true"
               />
 
               Découvrir Premium
+
             </Link>
 
             {connecte ? (
+
               <>
+
                 <Link
                   href="/dashboard"
                   onClick={fermerMenus}
                   className={`flex items-center justify-center gap-2 rounded-full border border-[#bba9c6] px-5 py-3.5 text-sm font-semibold hover:bg-[#e9dff0] ${focus}`}
                 >
+
                   <LayoutDashboard
                     className="h-4 w-4"
                     aria-hidden="true"
                   />
 
                   Mon espace
+
                 </Link>
 
                 <button
@@ -719,33 +763,44 @@ export default function Navbar() {
                   onClick={deconnexion}
                   className={`flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-[#8c3647] hover:bg-[#f2e4e8] ${focus}`}
                 >
+
                   <LogOut
                     className="h-4 w-4"
                     aria-hidden="true"
                   />
 
                   Déconnexion
+
                 </button>
+
               </>
+
             ) : (
+
               <Link
                 href="/login"
                 onClick={fermerMenus}
                 className={`flex items-center justify-center gap-2 rounded-full border border-[#bba9c6] px-5 py-3.5 text-sm font-semibold hover:bg-[#e9dff0] ${focus}`}
               >
+
                 <LogIn
                   className="h-4 w-4"
                   aria-hidden="true"
                 />
 
                 Connexion
+
               </Link>
+
             )}
 
           </div>
+
         </nav>
+
       )}
 
     </header>
+
   );
 }
