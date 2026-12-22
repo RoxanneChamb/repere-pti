@@ -1359,27 +1359,39 @@ const nomsNiveaux: Record<Niveau, string> = {
 // =====================================================
 
 const boutonPrincipal =
-  "inline-flex items-center justify-center gap-2 rounded-2xl bg-violet-800 px-6 py-4 text-sm font-extrabold text-white shadow-lg shadow-violet-100 transition hover:bg-violet-900 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-[#33213e] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#60406f] disabled:cursor-not-allowed disabled:opacity-40";
 
 const boutonSecondaire =
-  "inline-flex items-center justify-center gap-2 rounded-2xl border border-violet-100 bg-white px-5 py-3 text-sm font-extrabold text-violet-800 transition hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex items-center justify-center gap-2 rounded-full border border-[#ded4e1] bg-white px-5 py-3 text-sm font-semibold text-[#493056] transition hover:bg-[#f2ecf5] disabled:cursor-not-allowed disabled:opacity-40";
 
 const carte =
-  "rounded-[36px] border border-white/80 bg-white/85 p-5 shadow-sm md:p-8";
+  "rounded-2xl border border-[#ded4e1] bg-white p-5 sm:p-7";
 
 const titreSection =
-  "text-sm font-extrabold uppercase tracking-widest text-violet-700";
+  "text-xs font-bold uppercase tracking-[0.14em] text-[#765383]";
+
+const policeTitre = {
+  fontFamily: "var(--font-repere-serif, Georgia), serif",
+};
+
+type FiltreCorrection =
+  | "toutes"
+  | "erreurs"
+  | "non-repondues"
+  | "marquees";
 
 function formatTemps(secondes: number) {
   const minutes = Math.floor(secondes / 60);
   const reste = secondes % 60;
 
-  return `${String(minutes).padStart(2, "0")}:${String(reste).padStart(2, "0")}`;
+  return `${String(minutes).padStart(2, "0")}:${String(
+    reste
+  ).padStart(2, "0")}`;
 }
 
 function consigneArrondissement(decimales: number) {
   if (decimales === 0) {
-    return "Arrondis à l'entier le plus proche.";
+    return "Arrondis à l’entier le plus proche.";
   }
 
   if (decimales === 1) {
@@ -1389,62 +1401,85 @@ function consigneArrondissement(decimales: number) {
   return `Arrondis à ${decimales} décimales.`;
 }
 
-// =====================================================
-// PAGE PRINCIPALE
-// =====================================================
+function styleSelection(actif: boolean) {
+  return `rounded-xl border p-4 text-left transition ${
+    actif
+      ? "border-[#79558b] bg-[#e4d9ed] ring-1 ring-[#79558b]"
+      : "border-[#ded4e1] bg-white hover:bg-[#f6f1f8]"
+  }`;
+}
 
 export default function ExamenCalculsPage() {
-
   const [phase, setPhase] = useState<
     "configuration" | "examen" | "resultats"
   >("configuration");
 
   const [nombre, setNombre] = useState(20);
-  const [niveau, setNiveau] = useState<ChoixNiveau>("mixte");
+
+  const [niveau, setNiveau] =
+    useState<ChoixNiveau>("mixte");
+
   const [duree, setDuree] = useState(30);
+  const [objectif, setObjectif] = useState(90);
 
   const [questions, setQuestions] = useState<Question[]>([]);
   const [reponses, setReponses] = useState<string[]>([]);
+  const [brouillons, setBrouillons] = useState<string[]>([]);
+  const [aRevoir, setARevoir] = useState<number[]>([]);
 
   const [index, setIndex] = useState(0);
-  const [finPrevue, setFinPrevue] = useState<number | null>(null);
-  const [secondes, setSecondes] = useState(0);
 
+  const [finPrevue, setFinPrevue] =
+    useState<number | null>(null);
+
+  const [secondes, setSecondes] = useState(0);
   const [tempsEcoule, setTempsEcoule] = useState(false);
-  const [erreursSeulement, setErreursSeulement] = useState(false);
   const [confirmation, setConfirmation] = useState(false);
   const [erreurGeneration, setErreurGeneration] = useState("");
+  const [modeRevision, setModeRevision] = useState(false);
 
-  // QUESTIONS MARQUÉES À REVOIR
-
-  const [aRevoir, setARevoir] = useState<number[]>([]);
+  const [filtre, setFiltre] =
+    useState<FiltreCorrection>("toutes");
 
   const question = questions[index];
 
-  const nombreRepondu = reponses.filter(
-    (r) => Number.isFinite(lireNombre(r))
+  const estRepondue = (i: number) =>
+    Number.isFinite(lireNombre(reponses[i] || ""));
+
+  const nombreRepondu = reponses.filter((r) =>
+    Number.isFinite(lireNombre(r))
   ).length;
 
-  const bonnes = questions.reduce(
-    (total, q, i) =>
-      total + (estCorrecte(q, reponses[i] || "") ? 1 : 0),
-    0
-  );
+  const bonnes = questions.filter((q, i) =>
+    estCorrecte(q, reponses[i] || "")
+  ).length;
 
   const mauvaises = nombreRepondu - bonnes;
-  const nonRepondues = questions.length - nombreRepondu;
+
+  const nonRepondues =
+    questions.length - nombreRepondu;
 
   const score = questions.length
-    ? Math.round(bonnes / questions.length * 100)
+    ? Math.round((bonnes / questions.length) * 100)
     : 0;
+
+  const objectifAtteint =
+    questions.length > 0 &&
+    bonnes * 100 >= objectif * questions.length;
 
   const progression = questions.length
-    ? nombreRepondu / questions.length * 100
+    ? (nombreRepondu / questions.length) * 100
     : 0;
 
-  // ===================================================
+  const niveauChoisi = niveaux.find(
+    (item) => item.id === niveau
+  );
+
+  const questionsEnErreur = questions.filter(
+    (q, i) => !estCorrecte(q, reponses[i] || "")
+  );
+
   // CHRONOMÈTRE
-  // ===================================================
 
   useEffect(() => {
     if (phase !== "examen" || finPrevue === null) return;
@@ -1466,14 +1501,15 @@ export default function ExamenCalculsPage() {
 
     actualiser();
 
-    const intervalle = window.setInterval(actualiser, 250);
+    const intervalle = window.setInterval(
+      actualiser,
+      250
+    );
 
     return () => window.clearInterval(intervalle);
   }, [phase, finPrevue]);
 
-  // ===================================================
   // AVERTISSEMENT AVANT DE QUITTER
-  // ===================================================
 
   useEffect(() => {
     if (phase !== "examen") return;
@@ -1483,80 +1519,134 @@ export default function ExamenCalculsPage() {
       event.returnValue = "";
     };
 
-    window.addEventListener("beforeunload", avertir);
+    window.addEventListener(
+      "beforeunload",
+      avertir
+    );
 
     return () =>
-      window.removeEventListener("beforeunload", avertir);
+      window.removeEventListener(
+        "beforeunload",
+        avertir
+      );
   }, [phase]);
 
-  // ===================================================
-  // COMMENCER
-  // ===================================================
-
-  function commencer() {
-    const nouvelExamen = creerExamen(nombre, niveau);
-
-    if (nouvelExamen.length !== nombre) {
-      setErreurGeneration(
-        "Impossible de générer l'examen. Réessaie."
-      );
-      return;
+  useEffect(() => {
+    if (phase === "resultats") {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
     }
+  }, [phase]);
 
-    setErreurGeneration("");
-    setQuestions(nouvelExamen);
-    setReponses(Array(nouvelExamen.length).fill(""));
-    setIndex(0);
+  // DÉMARRER UNE SESSION
+
+  function demarrer(
+    nouvellesQuestions: Question[],
+    revision = false
+  ) {
+    const minutes = revision ? 0 : duree;
+
+    setQuestions(nouvellesQuestions);
+    setReponses(Array(nouvellesQuestions.length).fill(""));
+    setBrouillons(Array(nouvellesQuestions.length).fill(""));
     setARevoir([]);
-    setSecondes(duree * 60);
+    setIndex(0);
+    setFiltre("toutes");
+    setModeRevision(revision);
+    setTempsEcoule(false);
+    setConfirmation(false);
+    setErreurGeneration("");
+    setSecondes(minutes * 60);
 
     setFinPrevue(
-      duree > 0
-        ? Date.now() + duree * 60000
+      minutes > 0
+        ? Date.now() + minutes * 60000
         : null
     );
 
-    setTempsEcoule(false);
-    setErreursSeulement(false);
-    setConfirmation(false);
     setPhase("examen");
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   }
 
-  // ===================================================
-  // RÉPONSES ET NAVIGATION
-  // ===================================================
+  function commencer() {
+    try {
+      const nouvelExamen = creerExamen(
+        nombre,
+        niveau
+      );
+
+      if (nouvelExamen.length !== nombre) {
+        setErreurGeneration(
+          "Impossible de générer l’examen. Réessaie."
+        );
+
+        return;
+      }
+
+      demarrer(nouvelExamen);
+    } catch {
+      setErreurGeneration(
+        "Une erreur est survenue. Réessaie."
+      );
+    }
+  }
 
   function modifierReponse(texte: string) {
     if (phase !== "examen") return;
 
-    if (finPrevue !== null && Date.now() >= finPrevue) {
+    if (
+      finPrevue !== null &&
+      Date.now() >= finPrevue
+    ) {
       setTempsEcoule(true);
       setConfirmation(false);
       setPhase("resultats");
+
       return;
     }
 
     setReponses((anciennes) =>
-      anciennes.map((r, i) => i === index ? texte : r)
+      anciennes.map((r, i) =>
+        i === index ? texte : r
+      )
+    );
+  }
+
+  function modifierBrouillon(texte: string) {
+    setBrouillons((anciens) =>
+      anciens.map((r, i) =>
+        i === index ? texte : r
+      )
     );
   }
 
   function changerQuestion(nouvelIndex: number) {
     if (
-      phase === "examen" &&
-      nouvelIndex >= 0 &&
-      nouvelIndex < questions.length
+      phase !== "examen" ||
+      nouvelIndex < 0 ||
+      nouvelIndex >= questions.length
     ) {
-      setIndex(nouvelIndex);
-      setConfirmation(false);
+      return;
     }
+
+    setIndex(nouvelIndex);
+    setConfirmation(false);
+
+    document
+      .getElementById("question-active")
+      ?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
   }
 
   function marquerARevoir() {
-    if (phase !== "examen") return;
-
     setARevoir((anciens) =>
       anciens.includes(index)
         ? anciens.filter((i) => i !== index)
@@ -1564,782 +1654,1010 @@ export default function ExamenCalculsPage() {
     );
   }
 
+  function allerNonRepondue() {
+    const prochaine = questions.findIndex(
+      (_, i) => !estRepondue(i)
+    );
+
+    if (prochaine !== -1) {
+      changerQuestion(prochaine);
+    }
+  }
+
   function terminer() {
     setConfirmation(false);
 
-    if (finPrevue !== null && Date.now() >= finPrevue) {
+    if (
+      finPrevue !== null &&
+      Date.now() >= finPrevue
+    ) {
       setTempsEcoule(true);
     }
 
     setPhase("resultats");
+  }
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  function refaireErreurs() {
+    if (questionsEnErreur.length === 0) return;
+
+    demarrer(
+      melanger(questionsEnErreur),
+      true
+    );
   }
 
   function nouvelExamen() {
     setPhase("configuration");
     setQuestions([]);
     setReponses([]);
+    setBrouillons([]);
+    setARevoir([]);
     setFinPrevue(null);
     setSecondes(0);
-    setConfirmation(false);
     setIndex(0);
     setTempsEcoule(false);
-    setErreursSeulement(false);
-    setARevoir([]);
+    setConfirmation(false);
+    setModeRevision(false);
     setErreurGeneration("");
+    setFiltre("toutes");
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   }
 
-  // ===================================================
   // STATISTIQUES
-  // ===================================================
 
   const categories = Array.from(
     new Set(questions.map((q) => q.categorie))
   );
 
-  const statistiques = categories.map((categorie) => {
-    const elements = questions
-      .map((q, i) => ({
+  const statistiques = categories
+    .map((categorie) => {
+      const elements = questions
+        .map((q, i) => ({
+          q,
+          reponse: reponses[i] || "",
+        }))
+        .filter(
+          (item) => item.q.categorie === categorie
+        );
+
+      const reussis = elements.filter((item) =>
+        estCorrecte(item.q, item.reponse)
+      ).length;
+
+      return {
+        categorie,
+        total: elements.length,
+        reussis,
+        pourcentage: Math.round(
+          (reussis / elements.length) * 100
+        ),
+      };
+    })
+    .sort(
+      (a, b) => a.pourcentage - b.pourcentage
+    );
+
+  const corrections = questions
+    .map((q, i) => ({
+      q,
+      i,
+      correcte: estCorrecte(
         q,
-        reponse: reponses[i] || "",
-      }))
-      .filter((item) => item.q.categorie === categorie);
-
-    const reussis = elements.filter((item) =>
-      estCorrecte(item.q, item.reponse)
-    ).length;
-
-    return {
-      categorie,
-      total: elements.length,
-      reussis,
-      pourcentage: Math.round(
-        reussis / elements.length * 100
+        reponses[i] || ""
       ),
-    };
-  });
+      valide: estRepondue(i),
+    }))
+    .filter((item) => {
+      if (filtre === "erreurs") {
+        return !item.correcte;
+      }
 
-  // ===================================================
-  // INTERFACE
-  // ===================================================
+      if (filtre === "non-repondues") {
+        return !item.valide;
+      }
+
+      if (filtre === "marquees") {
+        return aRevoir.includes(item.i);
+      }
+
+      return true;
+    });
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#fbf8fd] text-slate-900">
+    <main className="min-h-screen bg-[#fbf9f6] text-[#33213e]">
 
-      <section className="relative mx-auto max-w-7xl px-4 py-8 md:px-8 md:py-14">
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
 
-        {/* DÉCOR */}
+        {/* RETOUR */}
 
-        <div className="pointer-events-none absolute -right-40 top-0 h-[380px] w-[380px] rounded-full bg-violet-200/50 blur-3xl" />
+        <Link
+          href="/calculs"
+          onClick={(event) => {
+            if (
+              phase === "examen" &&
+              !window.confirm(
+                "Quitter l’examen ? Ta progression ne sera pas sauvegardée."
+              )
+            ) {
+              event.preventDefault();
+            }
+          }}
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#765383] hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Retour à Repère Calculs
+        </Link>
 
-        <div className="pointer-events-none absolute -left-40 bottom-20 h-[340px] w-[340px] rounded-full bg-pink-100/70 blur-3xl" />
+        {/* EN-TÊTE */}
 
-        <div className="relative z-10">
+        <header className="mt-6 overflow-hidden rounded-2xl bg-[#dfd4ee]">
 
-          {/* RETOUR */}
+          <div className="grid items-center gap-8 px-6 py-10 md:px-10 lg:grid-cols-[1.3fr_0.7fr] lg:p-12">
 
-          <Link
-            href="/calculs"
-            onClick={(event) => {
-              if (
-                phase === "examen" &&
-                !window.confirm(
-                  "Quitter maintenant ? Ta progression ne sera pas sauvegardée."
-                )
-              ) {
-                event.preventDefault();
-              }
-            }}
-            className="inline-flex items-center gap-2 text-sm font-bold text-violet-700 hover:text-violet-950"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Retour à Repère Calculs
-          </Link>
+            <div>
 
-          {/* EN-TÊTE */}
+              <div className="flex flex-wrap items-center gap-3">
 
-          <section className="mt-6 rounded-[36px] border border-white/80 bg-white/75 p-6 shadow-sm backdrop-blur md:p-9">
+                <p className={titreSection}>
+                  Repère Calculs
+                </p>
 
-            <div className="flex flex-wrap gap-2">
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#33213e] px-3 py-1.5 text-xs font-semibold text-white">
 
-              <span className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white px-4 py-2 text-xs font-extrabold uppercase tracking-widest text-violet-700">
-                <ClipboardCheck className="h-4 w-4" />
-                Repère Calculs
-              </span>
+                  <Crown className="h-3.5 w-3.5 text-[#e4c47e]" />
+                  Premium
 
-              <span className="inline-flex items-center gap-2 rounded-full bg-violet-100 px-3 py-2 text-xs font-black text-violet-800">
-                <Crown className="h-4 w-4 text-amber-500" />
-                Premium
-              </span>
-
-            </div>
-
-            <h1 className="mt-5 text-4xl font-black tracking-tight text-slate-950 md:text-6xl">
-              Mode{" "}
-              <span className="bg-gradient-to-r from-violet-700 via-purple-500 to-pink-400 bg-clip-text text-transparent">
-                examen
-              </span>
-            </h1>
-
-            <div className="mt-4 h-px w-48 bg-gradient-to-r from-violet-300 via-pink-200 to-transparent" />
-
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600 md:text-base">
-              Mets tes connaissances à l&apos;épreuve avec des calculs
-              de médicaments et des situations cliniques inspirées
-              des réalités des soins infirmiers.
-            </p>
-
-            <div className="mt-5 flex flex-wrap gap-2">
-
-              {[
-                `${modeles.length} modèles de questions`,
-                "Cas cliniques complexes",
-                "Corrections détaillées",
-                "Examens illimités",
-              ].map((texte) => (
-                <span
-                  key={texte}
-                  className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-2 text-xs font-bold text-violet-800"
-                >
-                  <CheckCircle className="h-4 w-4" />
-                  {texte}
                 </span>
-              ))}
+
+              </div>
+
+              <h1
+                style={policeTitre}
+                className="mt-5 text-5xl font-medium leading-[0.95] tracking-tight md:text-7xl"
+              >
+                Mode <span className="italic">examen.</span>
+              </h1>
+
+              <p className="mt-5 max-w-xl text-base leading-7 text-[#493056]">
+                Pratique tes calculs de médicaments,
+                développe tes réflexes et apprends
+                à reconnaître tes erreurs avant
+                ton prochain examen ou ton stage.
+              </p>
+
+              <p className="mt-5 text-sm font-semibold text-[#493056]">
+                {modeles.length} modèles de questions · 4 niveaux
+                de difficulté · Corrections détaillées
+              </p>
 
             </div>
 
-          </section>
+            <div className="hidden justify-center lg:flex">
 
-          {/* =========================================== */}
-          {/* CONFIGURATION */}
-          {/* =========================================== */}
+              <div className="flex h-48 w-48 items-center justify-center rounded-full border border-[#b49fbf]">
 
-          {phase === "configuration" && (
+                <div className="flex h-36 w-36 items-center justify-center rounded-full bg-[#493056] text-[#e4d9ed]">
 
-            <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.4fr_0.6fr]">
-
-              <section className={`${carte} shadow-xl shadow-violet-100`}>
-
-                <h2 className="flex items-center gap-3 text-2xl font-black">
-                  <Target className="h-6 w-6 text-violet-800" />
-                  Configure ton examen
-                </h2>
-
-                {/* NOMBRE DE QUESTIONS */}
-
-                <h3 className={`mt-8 ${titreSection}`}>
-                  Nombre de questions
-                </h3>
-
-                <div className="mt-3 grid grid-cols-3 gap-3">
-
-                  {[10, 20, 30].map((quantite) => (
-                    <button
-                      type="button"
-                      key={quantite}
-                      onClick={() => setNombre(quantite)}
-                      aria-pressed={nombre === quantite}
-                      className={`rounded-3xl border p-4 text-center transition ${
-                        nombre === quantite
-                          ? "border-violet-400 bg-violet-50 ring-2 ring-violet-200"
-                          : "border-violet-100 bg-white hover:bg-violet-50"
-                      }`}
-                    >
-                      <p className="text-3xl font-black text-violet-800">
-                        {quantite}
-                      </p>
-
-                      <p className="mt-1 text-xs font-bold text-slate-500">
-                        Questions
-                      </p>
-                    </button>
-                  ))}
+                  <Calculator
+                    className="h-16 w-16"
+                    strokeWidth={1.2}
+                  />
 
                 </div>
 
-                {/* CHOIX DU NIVEAU */}
+              </div>
 
-                <h3 className={`mt-8 ${titreSection}`}>
-                  Niveau de difficulté
-                </h3>
+            </div>
 
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          </div>
 
-                  {niveaux.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setNiveau(item.id)}
-                      aria-pressed={niveau === item.id}
-                      className={`rounded-3xl border p-5 text-left transition ${
-                        item.id === "clinique"
-                          ? "sm:col-span-2"
-                          : ""
-                      } ${
-                        niveau === item.id
-                          ? "border-violet-400 bg-violet-50 ring-2 ring-violet-200"
-                          : "border-violet-100 bg-white hover:bg-violet-50"
-                      }`}
+        </header>
+
+        {/* CONFIGURATION */}
+
+        {phase === "configuration" && (
+
+          <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.4fr_0.6fr]">
+
+            <section className={carte}>
+
+              <h2
+                style={policeTitre}
+                className="text-3xl"
+              >
+                Crée ton examen.
+              </h2>
+
+              <p className="mt-2 text-sm leading-6 text-[#64566d]">
+                Personnalise ton entraînement selon
+                tes besoins et ton niveau de préparation.
+              </p>
+
+              {/* NOMBRE */}
+
+              <h3 className={`mt-8 ${titreSection}`}>
+                Nombre de questions
+              </h3>
+
+              <div className="mt-3 grid grid-cols-3 gap-3">
+
+                {[10, 20, 30].map((quantite) => (
+
+                  <button
+                    key={quantite}
+                    type="button"
+                    aria-pressed={nombre === quantite}
+                    onClick={() => setNombre(quantite)}
+                    className={styleSelection(
+                      nombre === quantite
+                    )}
+                  >
+
+                    <p
+                      style={policeTitre}
+                      className="text-center text-4xl"
                     >
+                      {quantite}
+                    </p>
 
-                      <div className="flex items-center justify-between gap-2">
+                    <p className="mt-1 text-center text-xs text-[#64566d]">
+                      Questions
+                    </p>
 
-                        <p className="flex items-center gap-2 font-black text-slate-900">
+                  </button>
 
-                          {item.id === "clinique" && (
-                            <Stethoscope className="h-5 w-5 shrink-0 text-violet-800" />
-                          )}
+                ))}
 
-                          {item.nom}
+              </div>
 
-                        </p>
+              {/* NIVEAU */}
 
-                        {niveau === item.id && (
-                          <CheckCircle className="h-5 w-5 shrink-0 text-violet-700" />
+              <h3 className={`mt-8 ${titreSection}`}>
+                Niveau de difficulté
+              </h3>
+
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+
+                {niveaux.map((item) => (
+
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setNiveau(item.id)}
+                    aria-pressed={niveau === item.id}
+                    className={`${styleSelection(
+                      niveau === item.id
+                    )} ${
+                      item.id === "clinique" || item.id === "mixte"
+                        ? "sm:col-span-2"
+                        : ""
+                    }`}
+                  >
+
+                    <div className="flex items-center justify-between gap-3">
+
+                      <p className="flex items-center gap-2 font-bold">
+
+                        {item.id === "clinique" && (
+                          <Stethoscope className="h-5 w-5 shrink-0" />
                         )}
 
-                      </div>
+                        {item.nom}
 
-                      <p className="mt-2 text-xs leading-5 text-slate-500">
-                        {item.description}
                       </p>
 
-                      {item.id === "clinique" && (
-                        <span className="mt-3 inline-flex rounded-full bg-pink-100 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-pink-700">
-                          Nouveau
-                        </span>
+                      {niveau === item.id && (
+                        <CheckCircle className="h-5 w-5 shrink-0 text-[#765383]" />
                       )}
 
-                    </button>
-                  ))}
+                    </div>
 
-                </div>
-
-                {niveau === "clinique" && (
-                  <div className="mt-4 rounded-2xl border border-violet-100 bg-violet-50 p-4">
-
-                    <p className="flex items-center gap-2 text-sm font-black text-violet-800">
-                      <Brain className="h-5 w-5" />
-                      Un défi supplémentaire
+                    <p className="mt-2 text-xs leading-6 text-[#64566d]">
+                      {item.description}
                     </p>
 
-                    <p className="mt-2 text-xs leading-5 text-slate-600">
-                      Ces questions demandent plusieurs étapes de calcul
-                      et peuvent contenir des données non pertinentes.
-                      Prévois suffisamment de temps pour les résoudre.
-                    </p>
+                  </button>
 
-                  </div>
-                )}
+                ))}
 
-                {/* DURÉE */}
+              </div>
 
-                <h3 className={`mt-8 ${titreSection}`}>
-                  Durée de l&apos;examen
-                </h3>
+              {/* DURÉE */}
 
-                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <h3 className={`mt-8 ${titreSection}`}>
+                Temps alloué
+              </h3>
 
-                  {[0, 15, 30, 45, 60, 90].map((minutes) => (
-                    <button
-                      type="button"
-                      key={minutes}
-                      onClick={() => setDuree(minutes)}
-                      aria-pressed={duree === minutes}
-                      className={`rounded-2xl border px-4 py-4 text-sm font-extrabold ${
-                        duree === minutes
-                          ? "border-violet-400 bg-violet-100 text-violet-800"
-                          : "border-violet-100 bg-white text-slate-600 hover:bg-violet-50"
-                      }`}
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+
+                {[0, 15, 30, 45, 60, 90].map((minutes) => (
+
+                  <button
+                    key={minutes}
+                    type="button"
+                    onClick={() => setDuree(minutes)}
+                    aria-pressed={duree === minutes}
+                    className={`${styleSelection(
+                      duree === minutes
+                    )} text-center text-sm font-semibold`}
+                  >
+                    {minutes === 0
+                      ? "Sans limite"
+                      : `${minutes} min`}
+                  </button>
+
+                ))}
+
+              </div>
+
+              {/* OBJECTIF */}
+
+              <h3 className={`mt-8 ${titreSection}`}>
+                Ton objectif personnel
+              </h3>
+
+              <div className="mt-3 grid grid-cols-3 gap-3">
+
+                {[80, 90, 100].map((valeur) => (
+
+                  <button
+                    key={valeur}
+                    type="button"
+                    onClick={() => setObjectif(valeur)}
+                    aria-pressed={objectif === valeur}
+                    className={`${styleSelection(
+                      objectif === valeur
+                    )} text-center`}
+                  >
+
+                    <p
+                      style={policeTitre}
+                      className="text-3xl"
                     >
-                      {minutes === 0
-                        ? "Sans limite"
-                        : `${minutes} min`}
-                    </button>
+                      {valeur} %
+                    </p>
+
+                  </button>
+
+                ))}
+
+              </div>
+
+              <p className="mt-3 text-xs leading-6 text-[#64566d]">
+                Cet objectif est un repère personnel
+                d’entraînement, et non une note de passage
+                officielle.
+              </p>
+
+              {erreurGeneration && (
+
+                <p
+                  role="alert"
+                  className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800"
+                >
+                  {erreurGeneration}
+                </p>
+
+              )}
+
+              <button
+                type="button"
+                onClick={commencer}
+                className={`${boutonPrincipal} mt-8 w-full`}
+              >
+                Commencer mon examen
+                <ArrowRight className="h-5 w-5" />
+              </button>
+
+            </section>
+
+            {/* RÉSUMÉ DE LA CONFIGURATION */}
+
+            <aside className="space-y-5">
+
+              <section className="rounded-2xl bg-[#33213e] p-7 text-white">
+
+                <ClipboardCheck
+                  className="h-8 w-8 text-[#dfd4ee]"
+                  strokeWidth={1.5}
+                />
+
+                <h2
+                  style={policeTitre}
+                  className="mt-4 text-3xl"
+                >
+                  Ta session.
+                </h2>
+
+                <div className="mt-6 space-y-4 text-sm">
+
+                  {[
+                    ["Questions", `${nombre}`],
+                    ["Niveau", niveauChoisi?.nom || ""],
+                    ["Durée", duree === 0 ? "Illimitée" : `${duree} minutes`],
+                    ["Objectif", `${objectif} %`],
+                  ].map(([label, valeur]) => (
+
+                    <div
+                      key={label}
+                      className="flex justify-between gap-4 border-b border-white/15 pb-3"
+                    >
+
+                      <span className="text-[#dfd4ee]">
+                        {label}
+                      </span>
+
+                      <span className="text-right font-semibold">
+                        {valeur}
+                      </span>
+
+                    </div>
+
                   ))}
 
                 </div>
-
-                {erreurGeneration && (
-                  <p className="mt-4 rounded-2xl bg-red-50 p-4 text-sm font-bold text-red-700">
-                    {erreurGeneration}
-                  </p>
-                )}
-
-                <button
-                  type="button"
-                  onClick={commencer}
-                  className={`${boutonPrincipal} mt-8 w-full`}
-                >
-                  Commencer mon examen
-                  <ArrowRight className="h-5 w-5" />
-                </button>
 
               </section>
 
-              {/* INFORMATIONS */}
+              <section className="rounded-2xl bg-[#eee6d8] p-6">
 
-              <aside className="space-y-5">
+                <GraduationCap className="h-7 w-7 text-[#78664b]" />
+
+                <h3
+                  style={policeTitre}
+                  className="mt-4 text-2xl"
+                >
+                  Avant de commencer
+                </h3>
+
+                <ul className="mt-4 space-y-3 text-sm leading-6 text-[#665846]">
+
+                  {[
+                    "Installe-toi dans un endroit calme.",
+                    "Prépare une calculatrice si elle est permise.",
+                    "Note tes étapes de calcul.",
+                    "Vérifie les unités et les conversions.",
+                    "Arrondis seulement à la fin du calcul.",
+                  ].map((texte) => (
+
+                    <li
+                      key={texte}
+                      className="flex items-start gap-2"
+                    >
+                      <CheckCircle className="mt-1 h-4 w-4 shrink-0" />
+                      {texte}
+                    </li>
+
+                  ))}
+
+                </ul>
+
+              </section>
+
+              <Link
+                href="/calculs/simulateur"
+                className="group flex items-center gap-3 rounded-2xl border border-[#ded4e1] bg-white p-5 hover:bg-[#f6f1f8]"
+              >
+
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#e4d9ed]">
+
+                  <Stethoscope className="h-6 w-6" />
+
+                </div>
+
+                <div className="flex-1">
+
+                  <p className="font-semibold">
+                    Laboratoire virtuel
+                  </p>
+
+                  <p className="mt-1 text-xs text-[#64566d]">
+                    Entraîne-toi avant l’examen.
+                  </p>
+
+                </div>
+
+                <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
+
+              </Link>
+
+            </aside>
+
+          </div>
+
+        )}
+
+        {/* EXAMEN EN COURS */}
+
+        {phase === "examen" && question && (
+
+          <div className="mt-8 space-y-5">
+
+            {/* PROGRESSION */}
+
+            <section className={carte}>
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+
+                <div>
+
+                  <p className={titreSection}>
+                    {modeRevision
+                      ? "Session de révision"
+                      : "Examen en cours"}
+                  </p>
+
+                  <p
+                    style={policeTitre}
+                    className="mt-2 text-3xl"
+                  >
+                    {nombreRepondu}/{questions.length}
+                  </p>
+
+                  <p className="mt-1 text-sm text-[#64566d]">
+                    Questions répondues
+                  </p>
+
+                </div>
+
+                <div
+                  className={`flex items-center gap-2 rounded-xl px-5 py-4 ${
+                    finPrevue !== null && secondes <= 60
+                      ? "bg-red-100 text-red-800"
+                      : "bg-[#e4d9ed] text-[#493056]"
+                  }`}
+                >
+
+                  <Clock className="h-5 w-5" />
+
+                  <span className="font-bold tabular-nums">
+
+                    {finPrevue === null
+                      ? "Sans limite"
+                      : formatTemps(secondes)}
+
+                  </span>
+
+                </div>
+
+              </div>
+
+              <div
+                role="progressbar"
+                aria-label="Questions répondues"
+                aria-valuemin={0}
+                aria-valuemax={questions.length}
+                aria-valuenow={nombreRepondu}
+                className="mt-5 h-2.5 overflow-hidden rounded-full bg-[#eee7f2]"
+              >
+
+                <div
+                  className="h-full rounded-full bg-[#79558b] transition-all"
+                  style={{
+                    width: `${progression}%`,
+                  }}
+                />
+
+              </div>
+
+            </section>
+
+            <div className="grid items-start gap-5 lg:grid-cols-[1.4fr_0.6fr]">
+
+              {/* QUESTION */}
+
+              <section
+                id="question-active"
+                className={`${carte} scroll-mt-28`}
+              >
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+
+                  <p className={titreSection}>
+                    Question {index + 1} sur {questions.length}
+                  </p>
+
+                  <span className="rounded-full bg-[#e4d9ed] px-3 py-1.5 text-xs font-semibold">
+                    {nomsNiveaux[question.niveau]}
+                  </span>
+
+                </div>
+
+                <h2
+                  style={policeTitre}
+                  className="mt-4 text-3xl"
+                >
+                  {niveau === "clinique"
+                    ? "Situation clinique"
+                    : "Résolution de problème"}
+                </h2>
+
+                <div className="mt-5 rounded-2xl bg-[#f6f1f8] p-5 sm:p-7">
+
+                  <p className="whitespace-pre-line text-base font-medium leading-8 text-[#33213e]">
+                    {question.enonce}
+                  </p>
+
+                </div>
+
+                <div className="mt-4 flex items-start gap-3 rounded-xl bg-[#eee6d8] p-4">
+
+                  <CircleAlert className="mt-1 h-5 w-5 shrink-0 text-[#78664b]" />
+
+                  <div>
+
+                    <p className="text-sm font-semibold">
+                      Consigne d’arrondissement
+                    </p>
+
+                    <p className="mt-1 text-xs leading-6 text-[#665846]">
+                      {consigneArrondissement(
+                        question.decimales
+                      )}{" "}
+                      Effectue l’arrondissement seulement
+                      à la fin du calcul.
+                    </p>
+
+                  </div>
+
+                </div>
+
+                {/* RÉPONSE */}
+
+                <label
+                  htmlFor="reponse-examen"
+                  className="mt-7 block text-sm font-semibold"
+                >
+                  Ta réponse
+                </label>
+
+                <div className="mt-2 flex items-center gap-3">
+
+                  <input
+                    key={index}
+                    id="reponse-examen"
+                    value={reponses[index] || ""}
+                    onChange={(event) =>
+                      modifierReponse(event.target.value)
+                    }
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder="Inscris ton résultat"
+                    className="min-w-0 flex-1 rounded-xl border border-[#c6b4d2] bg-white px-4 py-4 text-xl font-bold text-[#33213e] outline-none focus:ring-4 focus:ring-[#e4d9ed]"
+                  />
+
+                  <span className="rounded-xl bg-[#e4d9ed] px-4 py-4 text-sm font-semibold">
+                    {question.unite}
+                  </span>
+
+                </div>
+
+                {(reponses[index] || "").trim() !== "" &&
+                  !estRepondue(index) && (
+
+                    <p className="mt-3 text-xs font-semibold text-amber-800">
+                      Entre uniquement un nombre, avec
+                      une virgule ou un point décimal,
+                      sans espaces.
+                    </p>
+
+                  )}
+
+                {/* BROUILLON */}
+
+                <details className="group mt-6 rounded-xl border border-[#ded4e1]">
+
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4">
+
+                    <span className="flex items-center gap-2 text-sm font-semibold">
+
+                      <BookOpen className="h-5 w-5 text-[#765383]" />
+                      Mon brouillon
+
+                    </span>
+
+                    <ArrowRight className="h-4 w-4 transition group-open:rotate-90" />
+
+                  </summary>
+
+                  <div className="px-4 pb-4">
+
+                    <label
+                      htmlFor="brouillon-examen"
+                      className="mb-2 block text-xs leading-6 text-[#64566d]"
+                    >
+                      Écris tes conversions, tes formules
+                      et tes étapes de résolution.
+                    </label>
+
+                    <textarea
+                      id="brouillon-examen"
+                      value={brouillons[index] || ""}
+                      onChange={(event) =>
+                        modifierBrouillon(
+                          event.target.value
+                        )
+                      }
+                      rows={6}
+                      placeholder="Mes calculs..."
+                      className="w-full resize-y rounded-xl border border-[#ded4e1] bg-[#fbf9f6] p-4 font-mono text-sm leading-7 outline-none focus:border-[#79558b]"
+                    />
+
+                    <p className="mt-2 text-xs text-[#64566d]">
+                      Brouillon conservé pendant cet examen,
+                      mais non évalué dans ta note.
+                    </p>
+
+                  </div>
+
+                </details>
+
+                {/* QUESTION À REVOIR */}
+
+                <button
+                  type="button"
+                  onClick={marquerARevoir}
+                  aria-pressed={aRevoir.includes(index)}
+                  className={`mt-5 flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold ${
+                    aRevoir.includes(index)
+                      ? "bg-[#eee6d8] text-[#78664b]"
+                      : "bg-[#f2ecf5] text-[#765383]"
+                  }`}
+                >
+
+                  <Target className="h-4 w-4" />
+
+                  {aRevoir.includes(index)
+                    ? "Question marquée à revoir"
+                    : "Marquer à revoir"}
+
+                </button>
+
+                {/* BOUTONS */}
+
+                <div className="mt-7 flex flex-wrap justify-between gap-3 border-t border-[#ded4e1] pt-5">
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      changerQuestion(index - 1)
+                    }
+                    disabled={index === 0}
+                    className={boutonSecondaire}
+                  >
+
+                    <ArrowLeft className="h-4 w-4" />
+                    Précédente
+
+                  </button>
+
+                  {index < questions.length - 1 ? (
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        changerQuestion(index + 1)
+                      }
+                      className={boutonPrincipal}
+                    >
+
+                      Suivante
+                      <ArrowRight className="h-4 w-4" />
+
+                    </button>
+
+                  ) : (
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfirmation(true)
+                      }
+                      className={boutonPrincipal}
+                    >
+
+                      Terminer
+                      <CheckCircle className="h-4 w-4" />
+
+                    </button>
+
+                  )}
+
+                </div>
+
+              </section>
+
+              {/* NAVIGATION */}
+
+              <aside className="space-y-5 lg:sticky lg:top-24">
 
                 <section className={carte}>
 
-                  <h3 className="flex items-center gap-2 text-lg font-black">
+                  <h2
+                    style={policeTitre}
+                    className="text-2xl"
+                  >
+                    Mes questions
+                  </h2>
 
-                    <BookOpen className="h-5 w-5 text-violet-800" />
+                  <div className="mt-5 grid grid-cols-5 gap-2">
 
-                    Avant de commencer
+                    {questions.map((_, i) => {
 
-                  </h3>
+                      const repondu = estRepondue(i);
+                      const marque = aRevoir.includes(i);
 
-                  <div className="mt-5 space-y-4">
+                      return (
 
-                    {[
-                      "Les valeurs sont générées aléatoirement.",
-                      "Aucun indice pendant l'examen.",
-                      "Tu peux revenir aux questions précédentes.",
-                      "Tu peux marquer une question à revoir.",
-                      "Les corrections apparaissent après la remise.",
-                      "Les consignes d'arrondissement sont indiquées.",
-                      "Chaque question vaut un point.",
-                      "Une question non répondue vaut zéro.",
-                    ].map((texte) => (
-                      <div
-                        key={texte}
-                        className="flex items-start gap-3"
-                      >
-                        <CheckCircle className="mt-1 h-4 w-4 shrink-0 text-violet-700" />
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() =>
+                            changerQuestion(i)
+                          }
+                          aria-current={
+                            index === i
+                              ? "step"
+                              : undefined
+                          }
+                          aria-label={`Question ${i + 1}, ${
+                            repondu
+                              ? "répondue"
+                              : "non répondue"
+                          }${marque ? ", à revoir" : ""}`}
+                          className={`relative aspect-square rounded-xl text-sm font-bold transition ${
+                            repondu
+                              ? "bg-[#dfe9e2] text-[#4c6855]"
+                              : "bg-[#f2ecf5] text-[#765383]"
+                          } ${
+                            index === i
+                              ? "ring-2 ring-[#79558b] ring-offset-2"
+                              : "hover:opacity-80"
+                          }`}
+                        >
 
-                        <p className="text-sm leading-6 text-slate-600">
-                          {texte}
-                        </p>
-                      </div>
-                    ))}
+                          {i + 1}
+
+                          {marque && (
+                            <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-amber-500" />
+                          )}
+
+                        </button>
+
+                      );
+
+                    })}
 
                   </div>
 
+                  <div className="mt-5 space-y-3 text-xs text-[#64566d]">
+
+                    <p className="flex items-center gap-2">
+                      <span className="h-3 w-3 rounded bg-[#dfe9e2]" />
+                      Répondues : {nombreRepondu}
+                    </p>
+
+                    <p className="flex items-center gap-2">
+                      <span className="h-3 w-3 rounded bg-[#e4d9ed]" />
+                      Non répondues : {nonRepondues}
+                    </p>
+
+                    <p className="flex items-center gap-2">
+                      <span className="h-3 w-3 rounded-full bg-amber-500" />
+                      À revoir : {aRevoir.length}
+                    </p>
+
+                  </div>
+
+                  {nonRepondues > 0 && (
+
+                    <button
+                      type="button"
+                      onClick={allerNonRepondue}
+                      className={`${boutonSecondaire} mt-6 w-full`}
+                    >
+                      Aller à une question vide
+                    </button>
+
+                  )}
+
+                  {aRevoir.length > 0 && (
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        changerQuestion(aRevoir[0])
+                      }
+                      className={`${boutonSecondaire} mt-3 w-full`}
+                    >
+                      Voir une question marquée
+                    </button>
+
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfirmation(true)
+                    }
+                    className={`${boutonPrincipal} mt-3 w-full`}
+                  >
+                    Remettre mon examen
+                  </button>
+
                 </section>
 
-                <section className="rounded-[32px] bg-gradient-to-br from-violet-100 via-white to-pink-50 p-6">
+                <section className="rounded-2xl bg-[#dfd4ee] p-5">
 
-                  <GraduationCap className="h-8 w-8 text-violet-800" />
+                  <Brain className="h-6 w-6" />
 
-                  <h3 className="mt-4 font-black text-violet-800">
-                    Prépare-toi comme en laboratoire.
+                  <h3 className="mt-3 font-semibold">
+                    Prends ton temps.
                   </h3>
 
-                  <p className="mt-3 text-sm leading-6 text-slate-600">
-                    Prends une feuille, un crayon et une calculatrice
-                    si elle est permise. Vérifie toujours les unités,
-                    les conversions et la logique de ton résultat.
+                  <p className="mt-2 text-sm leading-6 text-[#493056]">
+                    Relis la question, vérifie tes unités
+                    et demande-toi si ton résultat est
+                    mathématiquement cohérent.
                   </p>
 
                 </section>
-
-                <Link
-                  href="/calculs/simulateur"
-                  className="flex items-center gap-3 rounded-[28px] border border-violet-100 bg-white p-5 transition hover:border-violet-300"
-                >
-
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-800">
-                    <Stethoscope className="h-6 w-6" />
-                  </div>
-
-                  <div className="flex-1">
-                    <p className="font-black text-slate-900">
-                      Laboratoire virtuel
-                    </p>
-
-                    <p className="mt-1 text-xs text-slate-500">
-                      Pratique avant ton examen.
-                    </p>
-                  </div>
-
-                  <ArrowRight className="h-5 w-5 text-violet-700" />
-
-                </Link>
 
               </aside>
 
             </div>
 
-          )}
+            {/* CONFIRMATION */}
 
-          {/* =========================================== */}
-          {/* EXAMEN EN COURS */}
-          {/* =========================================== */}
+            {confirmation && (
 
-          {phase === "examen" && question && (
+              <section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="titre-confirmation"
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+              >
 
-            <div className="mt-6">
+                <div className="w-full max-w-md rounded-2xl bg-[#fbf9f6] p-7 shadow-xl">
 
-              {/* PROGRESSION */}
+                  <ClipboardCheck className="h-9 w-9 text-[#765383]" />
 
-              <section className={carte}>
-
-                <div className="flex flex-wrap items-center justify-between gap-4">
-
-                  <div>
-
-                    <p className={titreSection}>
-                      Examen en cours
-                    </p>
-
-                    <p className="mt-2 text-lg font-black">
-                      {nombreRepondu}/{questions.length} répondues
-                    </p>
-
-                  </div>
-
-                  {duree > 0 ? (
-
-                    <div
-                      className={`flex items-center gap-2 rounded-2xl px-5 py-3 ${
-                        secondes <= 60
-                          ? "bg-red-50 text-red-700"
-                          : "bg-violet-50 text-violet-800"
-                      }`}
-                    >
-                      <Clock className="h-5 w-5" />
-
-                      <span className="text-2xl font-black tabular-nums">
-                        {formatTemps(secondes)}
-                      </span>
-                    </div>
-
-                  ) : (
-
-                    <span className="rounded-2xl bg-violet-50 px-4 py-3 text-sm font-bold text-violet-800">
-                      Sans limite de temps
-                    </span>
-
-                  )}
-
-                </div>
-
-                <div
-                  role="progressbar"
-                  aria-label="Questions répondues"
-                  aria-valuemin={0}
-                  aria-valuemax={questions.length}
-                  aria-valuenow={nombreRepondu}
-                  className="mt-4 h-3 overflow-hidden rounded-full bg-violet-100"
-                >
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-violet-700 to-purple-400 transition-all"
-                    style={{ width: `${progression}%` }}
-                  />
-                </div>
-
-              </section>
-
-              <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.4fr_0.6fr]">
-
-                {/* QUESTION ACTIVE */}
-
-                <section className={`${carte} shadow-lg shadow-violet-100`}>
-
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-
-                    <p className={titreSection}>
-                      Question {index + 1} sur {questions.length}
-                    </p>
-
-                    <span
-                      className={`rounded-full px-3 py-2 text-xs font-bold ${
-                        question.niveau === 4
-                          ? "bg-pink-100 text-pink-800"
-                          : "bg-violet-100 text-violet-800"
-                      }`}
-                    >
-                      {nomsNiveaux[question.niveau]}
-                    </span>
-
-                  </div>
-
-                  <div className="mt-6 rounded-[30px] bg-gradient-to-br from-violet-50 via-white to-pink-50 p-5 sm:p-8">
-
-                    <div className="flex items-center gap-3">
-
-                      <Calculator className="h-7 w-7 text-violet-800" />
-
-                      <span className="text-xs font-black uppercase tracking-widest text-violet-700">
-                        {niveau === "clinique"
-                          ? "Situation clinique simulée"
-                          : "Résolution de problème"}
-                      </span>
-
-                    </div>
-
-                    {/* LES SAUTS DE LIGNE SONT CONSERVÉS */}
-
-                    <h2 className="mt-5 whitespace-pre-line text-base font-semibold leading-8 text-slate-900 md:text-lg">
-                      {question.enonce}
-                    </h2>
-
-                    <div className="mt-5 rounded-2xl border border-violet-100 bg-white/80 p-4">
-
-                      <p className="text-xs font-black uppercase tracking-widest text-violet-700">
-                        Consigne
-                      </p>
-
-                      <p className="mt-2 text-xs leading-6 text-slate-600">
-                        {consigneArrondissement(question.decimales)}
-                        {" "}Effectue l&apos;arrondissement seulement
-                        à la fin du calcul.
-                      </p>
-
-                    </div>
-
-                    <label
-                      htmlFor="reponse-examen"
-                      className="mt-7 block text-sm font-extrabold text-slate-700"
-                    >
-                      Ta réponse
-                    </label>
-
-                    <div className="mt-2 flex items-center gap-3">
-
-                      <input
-                        key={index}
-                        id="reponse-examen"
-                        value={reponses[index] || ""}
-                        onChange={(event) =>
-                          modifierReponse(event.target.value)
-                        }
-                        inputMode="decimal"
-                        autoComplete="off"
-                        placeholder="Ton résultat"
-                        className="min-w-0 flex-1 rounded-2xl border border-violet-200 bg-white px-4 py-4 text-xl font-black text-violet-900 outline-none focus:ring-4 focus:ring-violet-100"
-                      />
-
-                      <span className="shrink-0 rounded-xl bg-white px-3 py-3 text-xs font-bold text-violet-800">
-                        {question.unite}
-                      </span>
-
-                    </div>
-
-                    {(reponses[index] || "").trim() !== "" &&
-                      !Number.isFinite(
-                        lireNombre(reponses[index] || "")
-                      ) && (
-                        <p className="mt-3 text-xs font-semibold text-amber-700">
-                          Entre uniquement un nombre, avec une virgule
-                          ou un point décimal, sans espaces.
-                        </p>
-                      )}
-
-                  </div>
-
-                  {/* MARQUER À REVOIR */}
-
-                  <button
-                    type="button"
-                    onClick={marquerARevoir}
-                    aria-pressed={aRevoir.includes(index)}
-                    className={`mt-4 flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-bold ${
-                      aRevoir.includes(index)
-                        ? "bg-amber-100 text-amber-800"
-                        : "bg-slate-50 text-slate-500 hover:bg-amber-50"
-                    }`}
+                  <h2
+                    id="titre-confirmation"
+                    style={policeTitre}
+                    className="mt-4 text-3xl"
                   >
-                    <CircleAlert className="h-4 w-4" />
+                    Prête à remettre ?
+                  </h2>
 
-                    {aRevoir.includes(index)
-                      ? "Question marquée à revoir"
-                      : "Marquer cette question à revoir"}
-                  </button>
-
-                  {/* PRÉCÉDENTE / SUIVANTE */}
-
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-
-                    <button
-                      type="button"
-                      onClick={() => changerQuestion(index - 1)}
-                      disabled={index === 0}
-                      className={boutonSecondaire}
-                    >
-                      <ArrowLeft className="h-4 w-4" />
-                      Précédente
-                    </button>
-
-                    {index < questions.length - 1 ? (
-
-                      <button
-                        type="button"
-                        onClick={() => changerQuestion(index + 1)}
-                        className={boutonPrincipal}
-                      >
-                        Suivante
-                        <ArrowRight className="h-4 w-4" />
-                      </button>
-
-                    ) : (
-
-                      <button
-                        type="button"
-                        onClick={() => setConfirmation(true)}
-                        className={boutonPrincipal}
-                      >
-                        Terminer
-                        <ClipboardCheck className="h-4 w-4" />
-                      </button>
-
-                    )}
-
-                  </div>
-
-                </section>
-
-                {/* NAVIGATION PAR NUMÉRO */}
-
-                <aside className={carte}>
-
-                  <h3 className="text-lg font-black">
-                    Mes questions
-                  </h3>
-
-                  <p className="mt-2 text-xs leading-5 text-slate-500">
-                    Clique sur un numéro pour accéder à la question.
+                  <p className="mt-4 text-sm leading-7 text-[#64566d]">
+                    Tu as répondu à {nombreRepondu} questions
+                    sur {questions.length}.
                   </p>
 
-                  <div className="mt-5 grid grid-cols-5 gap-2">
+                  {nonRepondues > 0 && (
 
-                    {questions.map((_, i) => {
-                      const repondu = Number.isFinite(
-                        lireNombre(reponses[i] || "")
-                      );
-
-                      const marque = aRevoir.includes(i);
-
-                      return (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => changerQuestion(i)}
-                          aria-current={index === i ? "step" : undefined}
-                          aria-label={`Question ${i + 1}, ${repondu ? "répondue" : "non répondue"}${marque ? ", à revoir" : ""}`}
-                          className={`relative flex aspect-square items-center justify-center rounded-xl border text-sm font-black transition ${
-                            index === i
-                              ? "border-violet-800 bg-violet-800 text-white"
-                              : repondu
-                                ? "border-emerald-100 bg-emerald-50 text-emerald-700"
-                                : "border-violet-100 bg-white text-slate-500 hover:bg-violet-50"
-                          }`}
-                        >
-                          {i + 1}
-
-                          {marque && (
-                            <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-amber-400" />
-                          )}
-
-                        </button>
-                      );
-                    })}
-
-                  </div>
-
-                  <div className="mt-5 space-y-3 text-xs font-medium text-slate-500">
-
-                    <p className="flex items-center gap-2">
-                      <span className="h-3 w-3 rounded bg-violet-800" />
-                      Question active
+                    <p className="mt-3 rounded-xl bg-amber-100 p-4 text-sm text-amber-900">
+                      Il reste {nonRepondues} question(s)
+                      sans réponse valide.
                     </p>
 
-                    <p className="flex items-center gap-2">
-                      <span className="h-3 w-3 rounded bg-emerald-100" />
-                      Question répondue
-                    </p>
-
-                    <p className="flex items-center gap-2">
-                      <span className="h-3 w-3 rounded border border-violet-200 bg-white" />
-                      Question non répondue
-                    </p>
-
-                    <p className="flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-amber-400" />
-                      Question à revoir
-                    </p>
-
-                  </div>
-
-                  {aRevoir.length > 0 && (
-                    <div className="mt-5 rounded-2xl bg-amber-50 p-4">
-
-                      <p className="text-xs font-bold text-amber-800">
-                        {aRevoir.length} question(s) marquée(s) à revoir
-                      </p>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          changerQuestion(
-                            [...aRevoir].sort((a, b) => a - b)[0]
-                          )
-                        }
-                        className="mt-2 text-xs font-black text-amber-800 underline"
-                      >
-                        Accéder à la première
-                      </button>
-
-                    </div>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => setConfirmation(true)}
-                    className={`${boutonPrincipal} mt-6 w-full`}
-                  >
-                    Remettre mon examen
-                  </button>
-
-                </aside>
-
-              </div>
-
-              {/* CONFIRMATION DE REMISE */}
-
-              {confirmation && (
-
-                <section className={`${carte} mt-6`}>
-
-                  <h3 className="flex items-center gap-3 text-lg font-black">
-
-                    <CircleAlert className="h-6 w-6 text-violet-800" />
-
-                    Prête à remettre ton examen ?
-
-                  </h3>
-
-                  <p className="mt-3 text-sm leading-6 text-slate-600">
-
-                    {nonRepondues > 0
-                      ? `Il reste ${nonRepondues} question(s) sans réponse numérique valide. Elles seront comptées comme non répondues.`
-                      : "Tu as répondu à toutes les questions."}
-
-                    {" "}Après la remise, tes réponses ne pourront plus être modifiées.
-
-                  </p>
-
                   {aRevoir.length > 0 && (
-                    <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs font-bold text-amber-800">
-                      Tu as encore {aRevoir.length} question(s)
-                      marquée(s) à revoir.
+
+                    <p className="mt-3 text-sm text-[#64566d]">
+                      {aRevoir.length} question(s) sont
+                      également marquées à revoir.
                     </p>
+
                   )}
 
-                  <div className="mt-5 flex flex-wrap gap-3">
-
-                    <button
-                      type="button"
-                      onClick={() => setConfirmation(false)}
-                      className={boutonSecondaire}
-                    >
-                      Continuer mon examen
-                    </button>
+                  <div className="mt-6 grid gap-3">
 
                     <button
                       type="button"
@@ -2349,502 +2667,642 @@ export default function ExamenCalculsPage() {
                       Confirmer la remise
                     </button>
 
-                  </div>
-
-                </section>
-
-              )}
-
-            </div>
-
-          )}
-
-          {/* =========================================== */}
-          {/* RÉSULTATS DE L'EXAMEN */}
-          {/* =========================================== */}
-
-          {phase === "resultats" && (
-
-            <div className="mt-6 space-y-6">
-
-              {/* BULLETIN */}
-
-              <section className={`${carte} shadow-xl shadow-violet-100`}>
-
-                <div className="grid items-center gap-6 md:grid-cols-[0.7fr_1.3fr]">
-
-                  {/* CERCLE DE RÉSULTAT */}
-
-                  <div className="flex flex-col items-center text-center">
-
-                    <div className="relative flex h-44 w-44 items-center justify-center">
-
-                      <svg
-                        viewBox="0 0 120 120"
-                        className="absolute inset-0 h-full w-full -rotate-90"
-                        aria-hidden="true"
-                      >
-
-                        <circle
-                          cx="60" cy="60" r="52"
-                          stroke="#ede9fe"
-                          strokeWidth="10"
-                          fill="none"
-                        />
-
-                        <circle
-                          cx="60" cy="60" r="52"
-                          stroke="#6d28d9"
-                          strokeWidth="10"
-                          strokeLinecap="round"
-                          strokeDasharray={`${score / 100 * 326.7256} 326.7256`}
-                          opacity={score === 0 ? 0 : 1}
-                          fill="none"
-                        />
-
-                      </svg>
-
-                      <div className="relative">
-
-                        <p className="text-5xl font-black text-violet-800">
-                          {score}%
-                        </p>
-
-                        <p className="mt-1 text-xs font-bold text-slate-500">
-                          {bonnes}/{questions.length}
-                        </p>
-
-                      </div>
-
-                    </div>
-
-                  </div>
-
-                  <div>
-
-                    <span className="inline-flex items-center gap-2 rounded-full bg-violet-100 px-4 py-2 text-xs font-extrabold text-violet-800">
-                      <Trophy className="h-4 w-4" />
-                      Examen terminé
-                    </span>
-
-                    <h2 className="mt-4 text-3xl font-black text-slate-950">
-
-                      {score === 100
-                        ? "Excellent travail !"
-                        : score >= 80
-                          ? "Très beau travail !"
-                          : score >= 60
-                            ? "Tu progresses !"
-                            : "Chaque exercice compte."}
-
-                    </h2>
-
-                    <p className="mt-3 text-sm leading-7 text-slate-600">
-                      Consulte tes corrections pour comprendre tes
-                      erreurs et développer une méthode de calcul
-                      fiable avant tes prochains laboratoires et stages.
-                    </p>
-
-                    {tempsEcoule && (
-                      <p className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm font-semibold text-amber-800">
-                        Le temps prévu est écoulé. Ton examen
-                        a été remis automatiquement.
-                      </p>
-                    )}
-
-                    <p className="mt-3 text-xs text-slate-500">
-                      Ce résultat est indicatif et ne constitue
-                      pas une validation officielle de compétence.
-                    </p>
-
-                  </div>
-
-                </div>
-
-                {/* RÉSUMÉ DES RÉSULTATS */}
-
-                <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-
-                  {[
-                    {
-                      titre: "Bonnes réponses",
-                      valeur: bonnes,
-                      icon: CheckCircle,
-                      couleur: "bg-emerald-50 text-emerald-700",
-                    },
-                    {
-                      titre: "Erreurs",
-                      valeur: mauvaises,
-                      icon: XCircle,
-                      couleur: "bg-red-50 text-red-700",
-                    },
-                    {
-                      titre: "Non répondues",
-                      valeur: nonRepondues,
-                      icon: CircleAlert,
-                      couleur: "bg-amber-50 text-amber-700",
-                    },
-                    {
-                      titre: "Résultat",
-                      valeur: `${score}%`,
-                      icon: Target,
-                      couleur: "bg-violet-50 text-violet-800",
-                    },
-                  ].map((item) => {
-                    const Icon = item.icon;
-
-                    return (
-                      <div
-                        key={item.titre}
-                        className={`rounded-2xl p-4 ${item.couleur}`}
-                      >
-
-                        <Icon className="h-5 w-5" />
-
-                        <p className="mt-3 text-xs font-bold text-slate-500">
-                          {item.titre}
-                        </p>
-
-                        <p className="mt-2 text-3xl font-black">
-                          {item.valeur}
-                        </p>
-
-                      </div>
-                    );
-                  })}
-
-                </div>
-
-                <div className="mt-6 flex flex-wrap gap-3">
-
-                  <button
-                    type="button"
-                    onClick={nouvelExamen}
-                    className={boutonPrincipal}
-                  >
-                    <RefreshCw className="h-4 w-4" />
-                    Nouvel examen
-                  </button>
-
-                  <Link
-                    href="/calculs"
-                    className={boutonSecondaire}
-                  >
-                    <BookOpen className="h-4 w-4" />
-                    Retour à la pratique
-                  </Link>
-
-                </div>
-
-              </section>
-
-              {/* ======================================= */}
-              {/* RÉSULTATS PAR CATÉGORIE */}
-              {/* ======================================= */}
-
-              <section className={carte}>
-
-                <h2 className="flex items-center gap-3 text-2xl font-black">
-                  <Brain className="h-6 w-6 text-violet-800" />
-                  Mes résultats par catégorie
-                </h2>
-
-                <p className="mt-3 text-sm text-slate-500">
-                  Identifie les notions que tu dois retravailler.
-                </p>
-
-                <div className="mt-6 grid gap-4 md:grid-cols-2">
-
-                  {statistiques.map((stat) => (
-                    <div
-                      key={stat.categorie}
-                      className="rounded-2xl border border-violet-100 bg-white p-4"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfirmation(false)
+                      }
+                      className={boutonSecondaire}
                     >
+                      Continuer mon examen
+                    </button>
 
-                      <div className="flex items-center justify-between gap-3">
-
-                        <p className="text-sm font-bold text-slate-700">
-                          {stat.categorie}
-                        </p>
-
-                        <span className="text-sm font-black text-violet-800">
-                          {stat.reussis}/{stat.total}
-                        </span>
-
-                      </div>
-
-                      <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-violet-100">
-
-                        <div
-                          className={`h-full rounded-full ${
-                            stat.pourcentage === 100
-                              ? "bg-emerald-500"
-                              : stat.pourcentage >= 60
-                                ? "bg-violet-600"
-                                : "bg-amber-400"
-                          }`}
-                          style={{
-                            width: `${stat.pourcentage}%`,
-                          }}
-                        />
-
-                      </div>
-
-                      <p className="mt-2 text-xs text-slate-500">
-                        {stat.pourcentage === 100
-                          ? "Toutes les questions réussies"
-                          : "À retravailler"}
-                      </p>
-
-                    </div>
-                  ))}
+                  </div>
 
                 </div>
 
               </section>
 
-              {/* ======================================= */}
-              {/* CORRECTION DÉTAILLÉE */}
-              {/* ======================================= */}
+            )}
 
-              <section className={carte}>
+          </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4">
+        )}
 
-                  <h2 className="flex items-center gap-3 text-2xl font-black">
-                    <ClipboardCheck className="h-6 w-6 text-violet-800" />
-                    Correction détaillée
+        {/* RÉSULTATS */}
+
+        {phase === "resultats" && (
+
+          <div className="mt-8 space-y-6">
+
+            {/* BULLETIN */}
+
+            <section className="rounded-2xl bg-[#33213e] p-7 text-white md:p-10">
+
+              <div className="grid items-center gap-8 md:grid-cols-[0.6fr_1.4fr]">
+
+                <div className="flex flex-col items-center">
+
+                  <div
+                    className="flex h-44 w-44 items-center justify-center rounded-full p-3"
+                    style={{
+                      background: `conic-gradient(#cdb7e0 ${
+                        score * 3.6
+                      }deg, #60496d 0deg)`,
+                    }}
+                  >
+
+                    <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-[#33213e]">
+
+                      <p
+                        style={policeTitre}
+                        className="text-5xl"
+                      >
+                        {score} %
+                      </p>
+
+                      <p className="mt-1 text-xs text-[#dfd4ee]">
+                        Résultat
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+                <div>
+
+                  <p className="text-xs font-semibold uppercase tracking-widest text-[#dfd4ee]">
+
+                    {modeRevision
+                      ? "Résultat de ta révision"
+                      : "Ton bulletin"}
+
+                  </p>
+
+                  <h2
+                    style={policeTitre}
+                    className="mt-3 text-4xl md:text-5xl"
+                  >
+
+                    {score === 100
+                      ? "Un sans-faute !"
+                      : objectifAtteint
+                        ? "Objectif atteint !"
+                        : "Chaque erreur te fait progresser."}
+
                   </h2>
 
-                  <label className="flex cursor-pointer items-center gap-2 rounded-2xl bg-violet-50 px-4 py-3 text-sm font-bold text-violet-800">
+                  <p className="mt-4 text-sm leading-7 text-[#dfd4ee]">
+                    Tu as obtenu {bonnes} bonnes réponses
+                    sur {questions.length}.
+                  </p>
 
-                    <input
-                      type="checkbox"
-                      checked={erreursSeulement}
-                      onChange={(event) =>
-                        setErreursSeulement(event.target.checked)
-                      }
-                      className="h-4 w-4 accent-violet-800"
-                    />
+                  <div className="mt-4 flex items-center gap-2 text-sm">
 
-                    Revoir mes erreurs seulement
+                    <Trophy className="h-5 w-5 text-[#e4c47e]" />
 
-                  </label>
+                    Objectif personnel : {objectif} %
 
-                </div>
+                  </div>
 
-                <div className="mt-6 space-y-4">
+                  {tempsEcoule && (
 
-                  {questions.map((q, i) => {
-                    const reponse = reponses[i] || "";
-                    const valide = Number.isFinite(lireNombre(reponse));
-                    const correcte = estCorrecte(q, reponse);
+                    <div className="mt-4 rounded-xl bg-white/10 p-4 text-sm">
+                      Le temps alloué est écoulé.
+                      Ton examen a été remis automatiquement.
+                    </div>
 
-                    if (erreursSeulement && correcte) return null;
-
-                    return (
-
-                      <details
-                        key={i}
-                        className={`group overflow-hidden rounded-[28px] border ${
-                          correcte
-                            ? "border-emerald-100 bg-emerald-50/40"
-                            : "border-red-100 bg-red-50/40"
-                        }`}
-                      >
-
-                        <summary className="flex cursor-pointer list-none items-center gap-3 p-5">
-
-                          {correcte ? (
-                            <CheckCircle className="h-6 w-6 shrink-0 text-emerald-600" />
-                          ) : (
-                            <XCircle className="h-6 w-6 shrink-0 text-red-600" />
-                          )}
-
-                          <div className="min-w-0 flex-1">
-
-                            <p className="text-xs font-black uppercase tracking-wide text-slate-500">
-                              Question {i + 1} • {nomsNiveaux[q.niveau]}
-                            </p>
-
-                            <p className="mt-1 font-black text-slate-900">
-                              {q.categorie}
-                            </p>
-
-                            <p className="mt-1 text-xs text-slate-500">
-                              {correcte
-                                ? "Bonne réponse"
-                                : valide
-                                  ? "Réponse incorrecte"
-                                  : "Non répondue"}
-                            </p>
-
-                          </div>
-
-                          <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition group-open:rotate-90" />
-
-                        </summary>
-
-                        <div className="border-t border-white bg-white p-5 sm:p-6">
-
-                          <p className="whitespace-pre-line text-sm font-semibold leading-7 text-slate-700">
-                            {q.enonce}
-                          </p>
-
-                          {/* COMPARAISON DES RÉPONSES */}
-
-                          <div className="mt-5 grid grid-cols-2 gap-3">
-
-                            <div
-                              className={`rounded-2xl p-4 ${
-                                correcte
-                                  ? "bg-emerald-50"
-                                  : "bg-red-50"
-                              }`}
-                            >
-
-                              <p className="text-xs font-bold text-slate-500">
-                                Ta réponse
-                              </p>
-
-                              <p
-                                className={`mt-2 break-words text-xl font-black ${
-                                  correcte
-                                    ? "text-emerald-800"
-                                    : "text-red-800"
-                                }`}
-                              >
-                                {valide
-                                  ? `${reponse} ${q.unite}`
-                                  : "—"}
-                              </p>
-
-                            </div>
-
-                            <div className="rounded-2xl bg-emerald-50 p-4">
-
-                              <p className="text-xs font-bold text-slate-500">
-                                Bonne réponse
-                              </p>
-
-                              <p className="mt-2 text-xl font-black text-emerald-800">
-                                {format(q.reponse)} {q.unite}
-                              </p>
-
-                            </div>
-
-                          </div>
-
-                          {/* FORMULE */}
-
-                          <p className="mt-6 font-black text-slate-900">
-                            Formule à retenir
-                          </p>
-
-                          <div className="mt-2 rounded-2xl bg-violet-50 p-4 text-sm font-bold leading-6 text-violet-900">
-                            {q.formule}
-                          </div>
-
-                          {/* DÉMARCHE */}
-
-                          <h3 className="mt-6 font-black text-slate-900">
-                            Démarche de résolution
-                          </h3>
-
-                          <div className="mt-4 space-y-3">
-
-                            {q.correction.map((etape, numero) => (
-                              <div
-                                key={numero}
-                                className="flex items-start gap-3"
-                              >
-
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-black text-violet-800">
-                                  {numero + 1}
-                                </span>
-
-                                <p className="pt-1 text-sm leading-6 text-slate-600">
-                                  {etape}
-                                </p>
-
-                              </div>
-                            ))}
-
-                          </div>
-
-                          <p className="mt-5 rounded-2xl bg-violet-50 p-4 text-sm font-bold text-violet-800">
-                            Résultat final : {format(q.reponse)} {q.unite}
-                          </p>
-
-                        </div>
-
-                      </details>
-
-                    );
-                  })}
-
-                  {erreursSeulement && bonnes === questions.length && (
-                    <p className="rounded-2xl bg-emerald-50 p-5 text-center font-bold text-emerald-700">
-                      Aucune erreur à revoir. Bravo !
-                    </p>
                   )}
 
                 </div>
 
-              </section>
+              </div>
+
+            </section>
+
+            {/* STATISTIQUES RAPIDES */}
+
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+
+              {[
+                {
+                  titre: "Bonnes réponses",
+                  valeur: bonnes,
+                  couleur: "bg-[#dfe9e2] text-[#4c6855]",
+                },
+                {
+                  titre: "Erreurs",
+                  valeur: mauvaises,
+                  couleur: "bg-[#f1dfe2] text-[#854557]",
+                },
+                {
+                  titre: "Non répondues",
+                  valeur: nonRepondues,
+                  couleur: "bg-[#eee6d8] text-[#78664b]",
+                },
+                {
+                  titre: "À revoir",
+                  valeur: aRevoir.length,
+                  couleur: "bg-[#e4d9ed] text-[#493056]",
+                },
+              ].map((item) => (
+
+                <div
+                  key={item.titre}
+                  className={`rounded-2xl p-5 ${item.couleur}`}
+                >
+
+                  <p
+                    style={policeTitre}
+                    className="text-4xl"
+                  >
+                    {item.valeur}
+                  </p>
+
+                  <p className="mt-2 text-xs font-semibold">
+                    {item.titre}
+                  </p>
+
+                </div>
+
+              ))}
 
             </div>
 
-          )}
+            {/* PLAN DE RÉVISION */}
 
-          {/* =========================================== */}
-          {/* AVERTISSEMENT ÉDUCATIF */}
-          {/* =========================================== */}
+            <section className={carte}>
 
-          <section className="mt-8 rounded-[28px] border border-violet-100 bg-violet-50 p-5 md:p-6">
+              <div className="flex items-center gap-3">
 
-            <div className="flex items-start gap-3">
+                <Brain className="h-7 w-7 text-[#765383]" />
 
-              <ShieldCheck className="h-6 w-6 shrink-0 text-violet-800" />
-
-              <div>
-
-                <p className="font-black text-violet-800">
-                  Outil éducatif
-                </p>
-
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  Les situations, ordonnances et protocoles présentés
-                  sont fictifs et destinés à l&apos;entraînement
-                  mathématique. Cet examen est indépendant et ne
-                  constitue pas un examen officiel de l&apos;OIIQ.
-                </p>
-
-                <p className="mt-3 text-sm leading-6 text-slate-600">
-                  Certains médicaments et concentrations correspondent
-                  à des produits réels, mais les paramètres des
-                  exercices ne constituent pas des recommandations
-                  de prescription ou d&apos;administration.
-                </p>
-
-                <p className="mt-3 text-sm leading-6 text-slate-600">
-                  Ne jamais utiliser cet outil pour déterminer,
-                  préparer ou ajuster un traitement chez un véritable
-                  patient. Respecte les monographies, les protocoles,
-                  les règles d&apos;arrondissement cliniques,
-                  les doubles vérifications requises et les normes
-                  professionnelles.
-                </p>
+                <h2
+                  style={policeTitre}
+                  className="text-3xl"
+                >
+                  Ton plan de révision.
+                </h2>
 
               </div>
 
+              <p className="mt-3 text-sm leading-7 text-[#64566d]">
+                Voici les catégories à retravailler en
+                priorité selon les résultats de cette session.
+              </p>
+
+              {statistiques.filter(
+                (item) => item.reussis < item.total
+              ).length > 0 ? (
+
+                <div className="mt-6 grid gap-3 md:grid-cols-3">
+
+                  {statistiques
+                    .filter(
+                      (item) => item.reussis < item.total
+                    )
+                    .slice(0, 3)
+                    .map((item) => (
+
+                      <div
+                        key={item.categorie}
+                        className="rounded-2xl bg-[#f1e6e8] p-5"
+                      >
+
+                        <p
+                          style={policeTitre}
+                          className="text-3xl text-[#854557]"
+                        >
+                          {item.pourcentage} %
+                        </p>
+
+                        <p className="mt-2 font-semibold">
+                          {item.categorie}
+                        </p>
+
+                        <p className="mt-2 text-xs leading-6 text-[#64566d]">
+                          {item.reussis}/{item.total} réussies.
+                          Relis les corrections de cette
+                          catégorie avant de recommencer.
+                        </p>
+
+                      </div>
+
+                    ))}
+
+                </div>
+
+              ) : (
+
+                <div className="mt-5 flex items-center gap-3 rounded-xl bg-[#dfe9e2] p-5 text-sm text-[#4c6855]">
+
+                  <CheckCircle className="h-5 w-5 shrink-0" />
+
+                  Toutes les questions de cette
+                  session ont été réussies !
+
+                </div>
+
+              )}
+
+              <div className="mt-6 flex flex-wrap gap-3">
+
+                {questionsEnErreur.length > 0 && (
+
+                  <button
+                    type="button"
+                    className={boutonPrincipal}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          "Commencer la révision ? Le bulletin actuel sera remplacé par les résultats de cette nouvelle session."
+                        )
+                      ) {
+                        refaireErreurs();
+                      }
+                    }}
+                  >
+
+                    <RefreshCw className="h-4 w-4" />
+                    Refaire mes erreurs
+                    ({questionsEnErreur.length})
+
+                  </button>
+
+                )}
+
+                <button
+                  type="button"
+                  onClick={nouvelExamen}
+                  className={boutonSecondaire}
+                >
+                  Nouvel examen
+                </button>
+
+                <Link
+                  href="/calculs/simulateur"
+                  className={boutonSecondaire}
+                >
+                  Laboratoire virtuel
+                </Link>
+
+              </div>
+
+            </section>
+
+            {/* RÉSULTATS PAR CATÉGORIE */}
+
+            <section className={carte}>
+
+              <h2
+                style={policeTitre}
+                className="text-3xl"
+              >
+                Tes résultats par catégorie.
+              </h2>
+
+              <div className="mt-7 space-y-5">
+
+                {statistiques.map((item) => (
+
+                  <div
+                    key={item.categorie}
+                    className="rounded-xl border border-[#ded4e1] p-4"
+                  >
+
+                    <div className="flex flex-wrap justify-between gap-2 text-sm">
+
+                      <p className="font-semibold">
+                        {item.categorie}
+                      </p>
+
+                      <p className="font-bold">
+                        {item.reussis}/{item.total}
+                        {" · "}
+                        {item.pourcentage} %
+                      </p>
+
+                    </div>
+
+                    <div
+                      role="progressbar"
+                      aria-label={item.categorie}
+                      aria-valuenow={item.pourcentage}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#f2ecf5]"
+                    >
+
+                      <div
+                        className={`h-full rounded-full ${
+                          item.pourcentage === 100
+                            ? "bg-[#71937c]"
+                            : item.pourcentage >= 70
+                              ? "bg-[#a68ab7]"
+                              : "bg-[#b77b88]"
+                        }`}
+                        style={{
+                          width: `${item.pourcentage}%`,
+                        }}
+                      />
+
+                    </div>
+
+                  </div>
+
+                ))}
+
+              </div>
+
+            </section>
+
+            {/* CORRECTIONS */}
+
+            <section className={carte}>
+
+              <h2
+                style={policeTitre}
+                className="text-3xl"
+              >
+                Comprendre mes erreurs.
+              </h2>
+
+              <p className="mt-3 text-sm leading-6 text-[#64566d]">
+                Ouvre une question pour comparer ta réponse
+                et comprendre sa démarche de résolution.
+              </p>
+
+              {/* FILTRES */}
+
+              <div className="mt-5 flex flex-wrap gap-2">
+
+                {([
+                  ["toutes", "Toutes"],
+                  ["erreurs", "À corriger"],
+                  ["non-repondues", "Non répondues"],
+                  ["marquees", "Marquées à revoir"],
+                ] as const).map(([id, label]) => (
+
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setFiltre(id)}
+                    aria-pressed={filtre === id}
+                    className={`rounded-full px-4 py-2.5 text-xs font-semibold transition ${
+                      filtre === id
+                        ? "bg-[#33213e] text-white"
+                        : "bg-[#f2ecf5] text-[#493056] hover:bg-[#e4d9ed]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+
+                ))}
+
+              </div>
+
+              <div className="mt-6 space-y-3">
+
+                {corrections.map(
+                  ({ q, i, correcte, valide }) => (
+
+                    <details
+                      key={i}
+                      className="group overflow-hidden rounded-2xl border border-[#ded4e1]"
+                    >
+
+                      <summary className={`flex cursor-pointer list-none items-center gap-3 p-5 ${
+                        correcte
+                          ? "bg-[#edf3ee]"
+                          : !valide
+                            ? "bg-[#f6f1e9]"
+                            : "bg-[#f7edef]"
+                      }`}>
+
+                        {correcte ? (
+
+                          <CheckCircle className="h-6 w-6 shrink-0 text-[#4c6855]" />
+
+                        ) : !valide ? (
+
+                          <CircleAlert className="h-6 w-6 shrink-0 text-[#78664b]" />
+
+                        ) : (
+
+                          <XCircle className="h-6 w-6 shrink-0 text-[#854557]" />
+
+                        )}
+
+                        <div className="min-w-0 flex-1">
+
+                          <p className="text-xs text-[#64566d]">
+                            Question {i + 1} · {nomsNiveaux[q.niveau]}
+                          </p>
+
+                          <p className="mt-1 font-semibold">
+                            {q.categorie}
+                          </p>
+
+                          <p className="mt-1 text-xs text-[#64566d]">
+
+                            {correcte
+                              ? "Bonne réponse"
+                              : valide
+                                ? "Réponse incorrecte"
+                                : "Sans réponse valide"}
+
+                          </p>
+
+                        </div>
+
+                        <ArrowRight className="h-5 w-5 shrink-0 transition group-open:rotate-90" />
+
+                      </summary>
+
+                      <div className="bg-white p-5 sm:p-7">
+
+                        <p className="whitespace-pre-line text-sm leading-7 text-[#33213e]">
+                          {q.enonce}
+                        </p>
+
+                        {/* COMPARAISON */}
+
+                        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+
+                          <div className={`rounded-xl p-4 ${
+                            correcte
+                              ? "bg-[#dfe9e2]"
+                              : "bg-[#f1dfe2]"
+                          }`}>
+
+                            <p className="text-xs font-semibold">
+                              Ta réponse
+                            </p>
+
+                            <p className="mt-2 break-words text-xl font-bold">
+
+                              {valide
+                                ? `${reponses[i]} ${q.unite}`
+                                : reponses[i]?.trim()
+                                  ? `Entrée invalide : ${reponses[i]}`
+                                  : "Non répondue"}
+
+                            </p>
+
+                          </div>
+
+                          <div className="rounded-xl bg-[#dfe9e2] p-4 text-[#4c6855]">
+
+                            <p className="text-xs font-semibold">
+                              Bonne réponse
+                            </p>
+
+                            <p className="mt-2 text-xl font-bold">
+                              {format(q.reponse)} {q.unite}
+                            </p>
+
+                          </div>
+
+                        </div>
+
+                        {/* BROUILLON CONSERVÉ */}
+
+                        {brouillons[i]?.trim() && (
+
+                          <div className="mt-5 rounded-xl bg-[#fbf9f6] p-4">
+
+                            <p className="text-sm font-semibold">
+                              Ta démarche
+                            </p>
+
+                            <p className="mt-3 whitespace-pre-wrap break-words font-mono text-sm leading-7 text-[#64566d]">
+                              {brouillons[i]}
+                            </p>
+
+                          </div>
+
+                        )}
+
+                        {/* FORMULE */}
+
+                        <h3 className="mt-6 font-semibold">
+                          Formule à retenir
+                        </h3>
+
+                        <div className="mt-3 rounded-xl bg-[#e4d9ed] p-4 text-sm font-semibold leading-7">
+                          {q.formule}
+                        </div>
+
+                        {/* DÉMARCHE */}
+
+                        <h3 className="mt-6 font-semibold">
+                          Résolution étape par étape
+                        </h3>
+
+                        <div className="mt-4 space-y-4">
+
+                          {q.correction.map(
+                            (etape, numero) => (
+
+                              <div
+                                key={numero}
+                                className="flex gap-3"
+                              >
+
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e4d9ed] text-xs font-bold">
+                                  {numero + 1}
+                                </span>
+
+                                <p className="whitespace-pre-line pt-1 text-sm leading-6 text-[#64566d]">
+                                  {etape}
+                                </p>
+
+                              </div>
+
+                            )
+                          )}
+
+                        </div>
+
+                        <div className="mt-6 rounded-xl bg-[#33213e] p-4 text-sm font-semibold text-white">
+
+                          Résultat final : {format(q.reponse)} {q.unite}
+
+                        </div>
+
+                      </div>
+
+                    </details>
+
+                  )
+                )}
+
+                {corrections.length === 0 && (
+
+                  <p className="rounded-xl bg-[#f6f1f8] p-5 text-center text-sm text-[#64566d]">
+                    Aucune question dans cette catégorie.
+                  </p>
+
+                )}
+
+              </div>
+
+            </section>
+
+          </div>
+
+        )}
+
+        {/* AVERTISSEMENT */}
+
+        <section className="mt-8 rounded-2xl border border-[#ded4e1] bg-[#f2ecf5] p-6">
+
+          <div className="flex items-start gap-3">
+
+            <ShieldCheck className="h-6 w-6 shrink-0 text-[#765383]" />
+
+            <div>
+
+              <h2 className="font-semibold">
+                Une plateforme pour apprendre.
+              </h2>
+
+              <p className="mt-2 text-xs leading-6 text-[#64566d]">
+                Les situations, ordonnances et protocoles
+                présentés sont fictifs et destinés à
+                l’entraînement mathématique. Repère PTI
+                est indépendant et ne constitue pas une
+                plateforme officielle de l’OIIQ.
+              </p>
+
+              <p className="mt-3 text-xs leading-6 text-[#64566d]">
+                Les paramètres des exercices ne constituent
+                pas des recommandations de prescription
+                ou d’administration. Ne jamais utiliser
+                cet outil pour déterminer, préparer
+                ou ajuster un traitement chez un véritable
+                patient.
+              </p>
+
+              <p className="mt-3 text-xs leading-6 text-[#64566d]">
+                Les résultats et les brouillons sont conservés
+                temporairement pendant la session. N’inscris
+                aucune donnée permettant d’identifier un patient.
+              </p>
+
             </div>
 
-          </section>
+          </div>
 
-        </div>
+        </section>
 
-      </section>
+        <footer className="mt-8 text-center text-xs text-[#897b91]">
+          Repère PTI — Apprendre. Comprendre. Progresser.
+        </footer>
+
+      </div>
 
     </main>
   );

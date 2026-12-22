@@ -61,22 +61,22 @@ function comparer(texte: string, attendu: number) {
 }
 
 const boutonPrincipal =
-  "inline-flex items-center justify-center gap-2 rounded-2xl bg-violet-800 px-5 py-4 text-sm font-extrabold text-white shadow-lg shadow-violet-100 transition hover:bg-violet-900 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-[#33213e] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#60406f] disabled:cursor-not-allowed disabled:opacity-40";
 
 const boutonSecondaire =
-  "inline-flex items-center justify-center gap-2 rounded-2xl border border-violet-100 bg-white px-4 py-3 text-sm font-extrabold text-violet-800 transition hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex items-center justify-center gap-2 rounded-full border border-[#ded4e1] bg-white px-5 py-3 text-sm font-semibold text-[#493056] transition hover:bg-[#f3edf7] disabled:cursor-not-allowed disabled:opacity-40";
 
 const carteAtelier =
-  "rounded-[36px] border border-white bg-white/90 p-5 shadow-xl shadow-violet-100 md:p-8";
+  "rounded-[24px] border border-[#ded4e1] bg-white p-5 md:p-8";
 
 const carte =
-  "min-w-0 rounded-[28px] border border-violet-100 bg-white p-5";
+  "min-w-0 rounded-2xl border border-[#ded4e1] bg-white p-5";
 
 const champReponse =
-  "min-w-0 w-full rounded-2xl border border-violet-200 bg-white px-4 py-4 font-black text-violet-800 outline-none focus:ring-4 focus:ring-violet-100 disabled:bg-slate-50";
+  "min-w-0 w-full rounded-xl border border-[#ded4e1] bg-[#fbf9f6] px-4 py-4 font-semibold text-[#493056] outline-none transition focus:border-[#987ba5] focus:ring-2 focus:ring-[#e4d9ed] disabled:bg-slate-50";
 
 const titreEtape =
-  "text-xs font-black uppercase tracking-widest text-violet-700";
+  "text-xs font-semibold uppercase tracking-[0.15em] text-[#765383]";
 
 type Enregistrer = (correct: boolean) => void;
 
@@ -318,7 +318,9 @@ function SimulateurGouttes({
 
   const actif = statut === "actif";
   const attendu = (debit * duree) / 60;
-  const correct = comparer(reponse, debit);
+  const correct =
+  compteur === attendu &&
+  comparer(reponse, debit);
 
   useEffect(() => {
     if (!actif) return;
@@ -2979,25 +2981,131 @@ const ateliers: {
 // PAGE PRINCIPALE
 // =====================================================
 
-export default function SimulateurPage() {
-  const [atelier, setAtelier] =
-    useState<Atelier>("gouttes");
+const serifLaboratoire = {
+  fontFamily: "var(--font-repere-serif, Georgia), serif",
+};
 
-  // IMPORTANT :
-  // Les cinq ateliers sont initialisés ici.
+/*
+  Palette locale du laboratoire.
+  Les couleurs des autres pages ne sont pas modifiées.
+*/
 
-  const [statistiques, setStatistiques] = useState<
-    Record<Atelier, { total: number; reussis: number }>
-  >({
+const paletteLaboratoire = {
+  "--color-violet-50": "#f6f1f8",
+  "--color-violet-100": "#e4d9ed",
+  "--color-violet-200": "#d8c7e3",
+  "--color-violet-300": "#c4afd2",
+  "--color-violet-400": "#b49fbf",
+  "--color-violet-500": "#987ba5",
+  "--color-violet-600": "#79558b",
+  "--color-violet-700": "#765383",
+  "--color-violet-800": "#493056",
+  "--color-violet-900": "#33213e",
+  "--color-violet-950": "#271b30",
+
+  "--color-pink-50": "#fbf1f3",
+  "--color-pink-100": "#f1dfe2",
+  "--color-pink-200": "#e8c8ce",
+  "--color-pink-400": "#c98798",
+  "--color-pink-700": "#854557",
+  "--color-pink-800": "#854557",
+
+  "--color-slate-50": "#fbf9f6",
+  "--color-slate-400": "#827389",
+  "--color-slate-500": "#74667c",
+  "--color-slate-600": "#64566d",
+  "--color-slate-700": "#493d50",
+  "--color-slate-950": "#33213e",
+} as import("react").CSSProperties;
+
+/* CONSEILS PÉDAGOGIQUES */
+
+const conseilsAteliers: Record<Atelier, string> = {
+  gouttes:
+    "Observe attentivement la chambre compte-gouttes. Compte chaque goutte, puis utilise la durée du comptage pour déterminer le débit par minute.",
+
+  lecture:
+    "Prends le temps d’identifier la valeur de chaque petite graduation. Observe le bord du piston situé du côté de l’embout.",
+
+  preparation:
+    "Vérifie d’abord la dose prescrite, la quantité disponible, la concentration et les unités. Effectue ton calcul avant de préparer la seringue.",
+
+  pompe:
+    "Distingue le volume initial, le volume restant et le temps restant. Convertis correctement les minutes en heures avant de calculer le débit.",
+
+  dilution:
+    "Distingue la concentration initiale de la concentration finale. Le volume final comprend à la fois le médicament prélevé et le diluant ajouté.",
+};
+
+const objectifsAteliers: Record<Atelier, string[]> = {
+  gouttes: [
+    "Observer le débit réel simulé.",
+    "Compter les gouttes avec précision.",
+    "Convertir le résultat en gouttes par minute.",
+  ],
+
+  lecture: [
+    "Identifier la capacité de la seringue.",
+    "Comprendre ses graduations.",
+    "Lire précisément le volume indiqué.",
+  ],
+
+  preparation: [
+    "Interpréter une prescription fictive.",
+    "Lire une étiquette de médicament.",
+    "Calculer et préparer le volume attendu.",
+  ],
+
+  pompe: [
+    "Calculer le volume restant.",
+    "Convertir le temps disponible.",
+    "Programmer les paramètres demandés.",
+  ],
+
+  dilution: [
+    "Calculer le volume de solution mère.",
+    "Déterminer le volume de diluant.",
+    "Vérifier le volume et la concentration finale.",
+  ],
+};
+
+/* STATISTIQUES INITIALES */
+
+function creerStatistiquesInitiales(): Record<
+  Atelier,
+  { total: number; reussis: number }
+> {
+  return {
     gouttes: { total: 0, reussis: 0 },
     lecture: { total: 0, reussis: 0 },
     preparation: { total: 0, reussis: 0 },
     pompe: { total: 0, reussis: 0 },
     dilution: { total: 0, reussis: 0 },
-  });
+  };
+}
 
-  // Les statistiques générales sont calculées
-  // automatiquement à partir des cinq ateliers.
+/* PAGE PRINCIPALE */
+
+export default function SimulateurPage() {
+  const [atelier, setAtelier] =
+    useState<Atelier>("gouttes");
+
+  const [statistiques, setStatistiques] = useState(
+    creerStatistiquesInitiales
+  );
+
+  const [objectif, setObjectif] = useState(3);
+
+  const [revision, setRevision] = useState(0);
+
+  const [aideVisible, setAideVisible] =
+    useState(false);
+
+  const atelierActuel =
+    ateliers.find((item) => item.id === atelier) ||
+    ateliers[0];
+
+  const IconAtelier = atelierActuel.icon;
 
   const total = Object.values(statistiques).reduce(
     (somme, stat) => somme + stat.total,
@@ -3014,10 +3122,51 @@ export default function SimulateurPage() {
       ? Math.round((reussis / total) * 100)
       : 0;
 
+  const ateliersCommences = ateliers.filter(
+    (item) => statistiques[item.id].total > 0
+  ).length;
+
+  const ateliersCompletes = ateliers.filter(
+    (item) =>
+      statistiques[item.id].reussis >= objectif
+  ).length;
+
+  const totalObjectif =
+    objectif * ateliers.length;
+
+  const progressionObjectif = ateliers.reduce(
+    (somme, item) =>
+      somme +
+      Math.min(
+        statistiques[item.id].reussis,
+        objectif
+      ),
+    0
+  );
+
+  const pourcentageObjectif = Math.round(
+    (progressionObjectif / totalObjectif) * 100
+  );
+
+  const atelierRecommande = ateliers.find(
+    (item) =>
+      statistiques[item.id].reussis < objectif
+  );
+
+  const statActuelle = statistiques[atelier];
+
+  const objectifActuel = Math.min(
+    statActuelle.reussis,
+    objectif
+  );
+
+  const progressionActuelle = Math.round(
+    (objectifActuel / objectif) * 100
+  );
+
   function enregistrer(correct: boolean) {
     setStatistiques((anciennes) => ({
       ...anciennes,
-
       [atelier]: {
         total: anciennes[atelier].total + 1,
         reussis:
@@ -3027,139 +3176,539 @@ export default function SimulateurPage() {
     }));
   }
 
+  function changerAtelier(nouvelAtelier: Atelier) {
+    if (nouvelAtelier === atelier) return;
+
+    setAtelier(nouvelAtelier);
+    setAideVisible(false);
+  }
+
+  function atelierSuivant() {
+    const indexActuel = ateliers.findIndex(
+      (item) => item.id === atelier
+    );
+
+    const prochain =
+      ateliers[(indexActuel + 1) % ateliers.length];
+
+    changerAtelier(prochain.id);
+  }
+
+  function reinitialiserSession() {
+    const confirmer = window.confirm(
+      "Veux-tu recommencer ta session ? Tes résultats actuels seront réinitialisés."
+    );
+
+    if (!confirmer) return;
+
+    setStatistiques(creerStatistiquesInitiales());
+    setAtelier("gouttes");
+    setAideVisible(false);
+    setRevision((ancienne) => ancienne + 1);
+  }
+
   return (
-    <main className="min-h-screen overflow-hidden bg-[#fbf8fd] text-slate-900">
-      <section className="relative mx-auto max-w-7xl px-4 py-8 md:px-8 md:py-14">
-        {/* DÉCOR */}
+    <main
+      style={paletteLaboratoire}
+      className="min-h-screen bg-[#fbf9f6] text-[#33213e]"
+    >
+      <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-10">
 
-        <div className="pointer-events-none absolute -right-40 top-0 h-[380px] w-[380px] rounded-full bg-violet-200/50 blur-3xl" />
+        {/* RETOUR */}
 
-        <div className="pointer-events-none absolute -left-40 bottom-20 h-[340px] w-[340px] rounded-full bg-pink-100/70 blur-3xl" />
+        <Link
+          href="/calculs"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#765383] transition hover:text-[#33213e]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Retour à Repère Calculs
+        </Link>
 
-        <div className="relative z-10">
-          {/* RETOUR */}
+        {/* HERO */}
 
-          <Link
-            href="/calculs"
-            className="inline-flex items-center gap-2 text-sm font-bold text-violet-700 hover:text-violet-950"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Retour à Repère Calculs
-          </Link>
+        <header className="mt-6 overflow-hidden rounded-[28px] bg-[#dfd4ee]">
+          <div className="grid lg:grid-cols-[1.35fr_0.65fr]">
 
-          {/* EN-TÊTE */}
+            <div className="p-7 sm:p-12 lg:p-14">
 
-          <section className="mt-6 rounded-[36px] border border-white bg-white/75 p-6 shadow-sm backdrop-blur md:p-10">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white px-4 py-2 text-xs font-black uppercase tracking-widest text-violet-700">
-                <FlaskConical className="h-4 w-4" />
-                Repère Calculs
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#493056]">
+                  <FlaskConical className="h-4 w-4" />
+                  Repère Calculs
+                </p>
+
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold text-[#493056]">
+                  <Crown className="h-3.5 w-3.5 text-[#ad8850]" />
+                  Premium
+                </span>
               </div>
 
-              <div className="inline-flex items-center gap-2 rounded-full bg-violet-100 px-3 py-2 text-xs font-black text-violet-800">
-                <Crown className="h-4 w-4 text-amber-500" />
-                Premium
+              <h1
+                className="mt-6 text-5xl font-medium leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl"
+                style={serifLaboratoire}
+              >
+                Le laboratoire
+                <span className="block italic">
+                  virtuel.
+                </span>
+              </h1>
+
+              <p className="mt-6 max-w-xl text-base leading-8 text-[#493056] sm:text-lg">
+                Manipule, calcule et développe tes réflexes.
+                Prépare-toi à tes prochains laboratoires
+                et stages grâce à des exercices interactifs
+                que tu peux répéter à ton rythme.
+              </p>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href="#atelier-actif"
+                  className={boutonPrincipal}
+                >
+                  Commencer mon entraînement
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+
+                <a
+                  href="#progression"
+                  className={boutonSecondaire}
+                >
+                  Ma progression
+                </a>
               </div>
             </div>
 
-            <h1 className="mt-6 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl md:text-6xl">
-              Laboratoire{" "}
+            <aside className="flex flex-col justify-between bg-[#493056] p-8 text-white sm:p-10">
+              <Syringe
+                className="h-20 w-20 text-[#dfd4ee]"
+                strokeWidth={1}
+              />
 
-              <span className="bg-gradient-to-r from-violet-700 via-purple-500 to-pink-400 bg-clip-text text-transparent">
-                virtuel
-              </span>
-            </h1>
-
-            <div className="mt-4 h-px w-48 bg-gradient-to-r from-violet-300 via-pink-200 to-transparent" />
-
-            <p className="mt-5 max-w-3xl text-base leading-7 text-slate-600 md:text-lg">
-              Pratique tes calculs de médicaments autrement.
-              Observe, manipule et expérimente avec du matériel
-              virtuel conçu pour développer ta confiance avant
-              tes prochains laboratoires et stages.
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-2">
-              {[
-                "5 ateliers interactifs",
-                "Prescriptions simulées",
-                "Corrections détaillées",
-                "Entraînement illimité",
-              ].map((texte) => (
-                <span
-                  key={texte}
-                  className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-4 py-2 text-xs font-bold text-violet-800"
+              <div className="mt-10">
+                <p
+                  className="text-5xl"
+                  style={serifLaboratoire}
                 >
-                  <CheckCircle className="h-4 w-4" />
-                  {texte}
-                </span>
+                  5 ateliers.
+                </p>
+
+                <p className="mt-4 text-base leading-7 text-[#e4d9ed]">
+                  Des compétences essentielles pour
+                  gagner en aisance avant de manipuler
+                  du matériel en milieu clinique.
+                </p>
+
+                <div className="mt-7 border-t border-white/20 pt-6">
+                  <p className="flex items-center gap-2 text-sm font-medium">
+                    <CheckCircle className="h-4 w-4 text-[#c9dccf]" />
+                    Exercices interactifs
+                  </p>
+
+                  <p className="mt-3 flex items-center gap-2 text-sm font-medium">
+                    <CheckCircle className="h-4 w-4 text-[#c9dccf]" />
+                    Corrections détaillées
+                  </p>
+
+                  <p className="mt-3 flex items-center gap-2 text-sm font-medium">
+                    <CheckCircle className="h-4 w-4 text-[#c9dccf]" />
+                    Entraînement à ton rythme
+                  </p>
+                </div>
+              </div>
+            </aside>
+
+          </div>
+        </header>
+
+        {/* TABLEAU DE BORD DE SESSION */}
+
+        <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[
+            {
+              titre: "Exercices complétés",
+              valeur: total,
+              icon: FlaskConical,
+              couleur: "bg-[#e4d9ed] text-[#493056]",
+            },
+            {
+              titre: "Réponses réussies",
+              valeur: reussis,
+              icon: CheckCircle,
+              couleur: "bg-[#dfe9e2] text-[#4c6855]",
+            },
+            {
+              titre: "Taux de réussite",
+              valeur: total ? `${precision} %` : "—",
+              icon: Target,
+              couleur: "bg-[#eee6d8] text-[#78664b]",
+            },
+            {
+              titre: "Objectifs atteints",
+              valeur: `${ateliersCompletes}/5`,
+              icon: Trophy,
+              couleur: "bg-[#f1dfe2] text-[#854557]",
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <div
+                key={item.titre}
+                className={`rounded-2xl p-5 sm:p-6 ${item.couleur}`}
+              >
+                <Icon
+                  className="h-6 w-6"
+                  strokeWidth={1.5}
+                />
+
+                <p
+                  className="mt-4 text-4xl"
+                  style={serifLaboratoire}
+                >
+                  {item.valeur}
+                </p>
+
+                <p className="mt-2 text-xs font-semibold leading-6 sm:text-sm">
+                  {item.titre}
+                </p>
+              </div>
+            );
+          })}
+        </section>
+
+        {/* OBJECTIF D’ENTRAÎNEMENT */}
+
+        <section className="mt-6 rounded-2xl border border-[#ded4e1] bg-white p-6 sm:p-8">
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+
+            <div>
+              <h2
+                className="text-3xl"
+                style={serifLaboratoire}
+              >
+                Ton objectif de session.
+              </h2>
+
+              <p className="mt-3 max-w-lg text-sm leading-7 text-[#64566d]">
+                Choisis le nombre d’exercices réussis
+                que tu souhaites atteindre dans chaque atelier.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {[1, 3, 5].map((nombre) => (
+                <button
+                  key={nombre}
+                  type="button"
+                  aria-pressed={objectif === nombre}
+                  onClick={() => setObjectif(nombre)}
+                  className={`rounded-xl border px-5 py-3 text-sm font-semibold transition ${
+                    objectif === nombre
+                      ? "border-[#493056] bg-[#493056] text-white"
+                      : "border-[#ded4e1] bg-[#fbf9f6] text-[#64566d] hover:bg-[#e4d9ed]"
+                  }`}
+                >
+                  {nombre} {nombre > 1 ? "réussites" : "réussite"}
+                </button>
               ))}
             </div>
-          </section>
+          </div>
 
-          {/* CHOIX DES ATELIERS */}
-
-          <section className="mt-8">
-            <h2 className="text-2xl font-black text-slate-950">
-              Choisis ton atelier
-            </h2>
-
-            <p className="mt-2 text-sm text-slate-500">
-              Sélectionne la compétence que tu souhaites pratiquer.
-              Un changement d&apos;atelier réinitialise la simulation
-              en cours.
+          <div className="mt-7 flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-[#765383]">
+              {progressionObjectif} / {totalObjectif} objectifs
             </p>
 
-            <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-              {ateliers.map((item) => {
-                const Icon = item.icon;
+            <p className="font-semibold text-[#493056]">
+              {pourcentageObjectif} %
+            </p>
+          </div>
 
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setAtelier(item.id)}
-                    aria-pressed={atelier === item.id}
-                    className={`relative rounded-[28px] border p-4 text-left transition md:p-5 ${
-                      atelier === item.id
-                        ? "border-violet-400 bg-white shadow-lg shadow-violet-100 ring-2 ring-violet-200"
-                        : "border-white bg-white/75 hover:border-violet-200"
+          <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#e4d9ed]">
+            <div
+              className="h-full rounded-full bg-[#789587] transition-all duration-500"
+              style={{
+                width: `${pourcentageObjectif}%`,
+              }}
+            />
+          </div>
+
+          {pourcentageObjectif === 100 && (
+            <div
+              aria-live="polite"
+              className="mt-5 flex items-center gap-3 rounded-xl bg-[#dfe9e2] p-5 text-sm font-semibold text-[#4c6855]"
+            >
+              <Trophy className="h-5 w-5 shrink-0" />
+
+              Bravo ! Tu as atteint ton objectif
+              dans les cinq ateliers.
+            </div>
+          )}
+        </section>
+
+        {/* SÉLECTEUR D’ATELIERS */}
+
+        <section className="mt-12">
+
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2
+                className="text-4xl sm:text-5xl"
+                style={serifLaboratoire}
+              >
+                Choisis ton atelier.
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-[#64566d]">
+                Travaille chaque compétence indépendamment
+                ou complète l’ensemble du parcours.
+              </p>
+            </div>
+
+            <p className="text-sm font-semibold text-[#765383]">
+              {ateliersCommences}/5 ateliers pratiqués
+            </p>
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+
+            {ateliers.map((item) => {
+              const Icon = item.icon;
+
+              const actif = atelier === item.id;
+
+              const stat = statistiques[item.id];
+
+              const objectifAtteint =
+                stat.reussis >= objectif;
+
+              const progression = Math.min(
+                (stat.reussis / objectif) * 100,
+                100
+              );
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={actif}
+                  onClick={() =>
+                    changerAtelier(item.id)
+                  }
+                  className={`group flex min-w-0 flex-col rounded-2xl border p-5 text-left transition ${
+                    actif
+                      ? "border-[#493056] bg-[#493056] text-white"
+                      : "border-[#ded4e1] bg-white text-[#33213e] hover:-translate-y-1 hover:border-[#987ba5]"
+                  }`}
+                >
+
+                  <div className="flex items-start justify-between gap-2">
+                    <div
+                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
+                        actif
+                          ? "bg-white/15 text-white"
+                          : item.couleur
+                      }`}
+                    >
+                      <Icon
+                        className="h-6 w-6"
+                        strokeWidth={1.6}
+                      />
+                    </div>
+
+                    {objectifAtteint && (
+                      <CheckCircle
+                        className={`h-5 w-5 shrink-0 ${
+                          actif
+                            ? "text-[#dfe9e2]"
+                            : "text-[#4c6855]"
+                        }`}
+                      />
+                    )}
+                  </div>
+
+                  <h3
+                    className="mt-5 text-xl leading-tight sm:text-2xl"
+                    style={serifLaboratoire}
+                  >
+                    {item.titre}
+                  </h3>
+
+                  <p
+                    className={`mt-3 flex-1 text-xs leading-6 ${
+                      actif
+                        ? "text-[#dfd4ee]"
+                        : "text-[#64566d]"
+                    }`}
+                  >
+                    {item.description}
+                  </p>
+
+                  <div
+                    className={`mt-5 h-1.5 overflow-hidden rounded-full ${
+                      actif
+                        ? "bg-white/20"
+                        : "bg-[#e4d9ed]"
                     }`}
                   >
                     <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-2xl ${item.couleur}`}
+                      className={`h-full rounded-full transition-all ${
+                        objectifAtteint
+                          ? "bg-[#91b59d]"
+                          : actif
+                            ? "bg-[#dfd4ee]"
+                            : "bg-[#987ba5]"
+                      }`}
+                      style={{
+                        width: `${progression}%`,
+                      }}
+                    />
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <span
+                      className={`text-xs font-semibold ${
+                        actif
+                          ? "text-[#dfd4ee]"
+                          : "text-[#765383]"
+                      }`}
                     >
-                      <Icon className="h-6 w-6" />
-                    </div>
+                      {Math.min(stat.reussis, objectif)}/{objectif}
+                    </span>
 
-                    <p className="mt-4 text-xs font-bold uppercase tracking-widest text-slate-400">
-                      Atelier {item.numero}
-                    </p>
+                    <ArrowRight
+                      className={`h-4 w-4 shrink-0 ${
+                        actif
+                          ? "text-white"
+                          : "text-[#765383]"
+                      }`}
+                    />
+                  </div>
+                </button>
+              );
+            })}
 
-                    <p className="mt-2 text-base font-black text-slate-950">
-                      {item.titre}
-                    </p>
+          </div>
 
-                    <p className="mt-2 text-xs leading-5 text-slate-500">
-                      {item.description}
-                    </p>
+          <p className="mt-3 text-xs leading-6 text-[#765383]">
+            Changer d’atelier réinitialise l’exercice
+            en cours, mais conserve les résultats des
+            exercices déjà complétés pendant la session.
+          </p>
+        </section>
 
-                    {item.id === "dilution" && (
-                      <span className="mt-3 inline-flex rounded-full bg-blue-50 px-2 py-1 text-[10px] font-black uppercase text-blue-700">
-                        Nouveau
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+        {/* ATELIER EN COURS */}
+
+        <section
+          id="atelier-actif"
+          className="mt-10 scroll-mt-28"
+        >
+
+          <div className="overflow-hidden rounded-2xl border border-[#ded4e1] bg-white">
+
+            <div className="flex flex-col gap-5 bg-[#e4d9ed] p-6 sm:flex-row sm:items-center sm:justify-between">
+
+              <div className="flex items-center gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#493056] text-white">
+                  <IconAtelier className="h-7 w-7" />
+                </div>
+
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#765383]">
+                    Atelier en cours
+                  </p>
+
+                  <h2
+                    className="mt-2 text-3xl"
+                    style={serifLaboratoire}
+                  >
+                    {atelierActuel.titre}
+                  </h2>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                aria-expanded={aideVisible}
+                onClick={() =>
+                  setAideVisible(!aideVisible)
+                }
+                className={boutonSecondaire}
+              >
+                <Lightbulb className="h-4 w-4" />
+
+                {aideVisible
+                  ? "Masquer l’aide"
+                  : "Besoin d’un indice ?"}
+              </button>
             </div>
-          </section>
 
-          {/* ========================================= */}
-          {/* AFFICHAGE DES CINQ ATELIERS */}
-          {/* ========================================= */}
+            {aideVisible && (
+              <div className="border-b border-[#ded4e1] bg-[#eee6d8] p-6">
+                <p className="flex items-center gap-2 font-semibold text-[#78664b]">
+                  <Lightbulb className="h-5 w-5" />
+                  Conseil pédagogique
+                </p>
 
-          <div className="mt-6">
+                <p className="mt-3 text-sm leading-7 text-[#78664b]">
+                  {conseilsAteliers[atelier]}
+                </p>
+
+                <ul className="mt-5 space-y-3">
+                  {objectifsAteliers[atelier].map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-3 text-sm leading-6 text-[#78664b]"
+                    >
+                      <CheckCircle className="mt-1 h-4 w-4 shrink-0" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-[#64566d]">
+                  Objectif de cet atelier
+                </p>
+
+                <p className="text-sm font-semibold text-[#493056]">
+                  {objectifActuel} / {objectif}
+                </p>
+              </div>
+
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#e4d9ed]">
+                <div
+                  className="h-full rounded-full bg-[#789587] transition-all"
+                  style={{
+                    width: `${progressionActuelle}%`,
+                  }}
+                />
+              </div>
+
+              {statActuelle.reussis >= objectif && (
+                <div
+                  aria-live="polite"
+                  className="mt-4 flex items-center gap-3 rounded-xl bg-[#dfe9e2] p-4 text-sm font-semibold text-[#4c6855]"
+                >
+                  <CheckCircle className="h-5 w-5 shrink-0" />
+
+                  Objectif atteint ! Tu peux continuer
+                  à pratiquer ou passer au prochain atelier.
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* AFFICHAGE DES SIMULATEURS ORIGINAUX */}
+
+          <div
+            key={`${atelier}-${revision}`}
+            className="mt-5"
+          >
+
             {atelier === "gouttes" && (
               <SimulateurGouttes
                 enregistrer={enregistrer}
@@ -3168,7 +3717,6 @@ export default function SimulateurPage() {
 
             {atelier === "lecture" && (
               <SimulateurSeringue
-                key="lecture"
                 mode="lecture"
                 enregistrer={enregistrer}
               />
@@ -3176,7 +3724,6 @@ export default function SimulateurPage() {
 
             {atelier === "preparation" && (
               <SimulateurSeringue
-                key="preparation"
                 mode="preparation"
                 enregistrer={enregistrer}
               />
@@ -3193,201 +3740,337 @@ export default function SimulateurPage() {
                 enregistrer={enregistrer}
               />
             )}
+
           </div>
 
-          {/* STATISTIQUES */}
+          {/* PASSER À L’ATELIER SUIVANT */}
 
-          <section className="mt-8 rounded-[36px] border border-white bg-white/85 p-6 shadow-sm md:p-8">
-            <h2 className="flex items-center gap-3 text-2xl font-black text-slate-950">
-              <Trophy className="h-6 w-6 text-violet-800" />
-              Ma progression
-            </h2>
-
-            <p className="mt-2 text-sm text-slate-500">
-              Tes résultats pendant cette session.
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ded4e1] bg-white p-5">
+            <p className="text-sm leading-7 text-[#64566d]">
+              Envie de travailler une autre compétence ?
             </p>
 
-            <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-              {[
-                {
-                  titre: "Simulations",
-                  valeur: total,
-                  icon: FlaskConical,
-                  couleur: "bg-violet-50 text-violet-800",
-                },
-                {
-                  titre: "Réussies",
-                  valeur: reussis,
-                  icon: CheckCircle,
-                  couleur: "bg-emerald-50 text-emerald-700",
-                },
-                {
-                  titre: "À revoir",
-                  valeur: total - reussis,
-                  icon: XCircle,
-                  couleur: "bg-pink-50 text-pink-700",
-                },
-                {
-                  titre: "Précision",
-                  valeur: total ? `${precision}%` : "—",
-                  icon: Target,
-                  couleur: "bg-amber-50 text-amber-700",
-                },
-              ].map((item) => {
-                const Icon = item.icon;
+            <button
+              type="button"
+              onClick={atelierSuivant}
+              className={boutonSecondaire}
+            >
+              Atelier suivant
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </section>
 
-                return (
-                  <div
-                    key={item.titre}
-                    className={`rounded-3xl p-5 ${item.couleur}`}
-                  >
-                    <Icon className="h-5 w-5" />
+        {/* RECOMMANDATION */}
 
-                    <p className="mt-3 text-xs font-bold text-slate-500">
-                      {item.titre}
-                    </p>
-
-                    <p className="mt-2 text-3xl font-black">
-                      {item.valeur}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* STATISTIQUES PAR ATELIER */}
-
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {ateliers.map((item) => {
-                const stat = statistiques[item.id];
-
-                const taux =
-                  stat.total > 0
-                    ? Math.round(
-                        (stat.reussis / stat.total) * 100
-                      )
-                    : 0;
-
-                return (
-                  <div
-                    key={item.id}
-                    className="rounded-2xl border border-violet-100 bg-white p-4"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-bold text-slate-700">
-                        {item.titre}
-                      </p>
-
-                      <span className="text-sm font-black text-violet-800">
-                        {stat.total
-                          ? `${stat.reussis}/${stat.total}`
-                          : "—"}
-                      </span>
-                    </div>
-
-                    <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-violet-100">
-                      <div
-                        className={`h-full rounded-full transition-all ${
-                          taux === 100
-                            ? "bg-emerald-500"
-                            : taux >= 60
-                              ? "bg-violet-600"
-                              : "bg-amber-400"
-                        }`}
-                        style={{
-                          width: `${taux}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* AUTRES MODES */}
-
-          <section className="mt-6 grid gap-3 sm:grid-cols-2">
-            {[
-              {
-                href: "/calculs",
-                titre: "Exercices de calcul",
-                description: "Revoir les formules et pratiquer.",
-                icon: Calculator,
-              },
-              {
-                href: "/calculs/examen",
-                titre: "Mode examen",
-                description: "Mets tes compétences à l'épreuve.",
-                icon: ClipboardCheck,
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="flex items-center gap-4 rounded-[28px] border border-violet-100 bg-white p-5 shadow-sm transition hover:border-violet-300"
-                >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-800">
-                    <Icon className="h-6 w-6" />
-                  </div>
-
-                  <div className="flex-1">
-                    <p className="font-black text-slate-900">
-                      {item.titre}
-                    </p>
-
-                    <p className="mt-1 text-xs text-slate-500">
-                      {item.description}
-                    </p>
-                  </div>
-
-                  <ArrowRight className="h-5 w-5 text-violet-700" />
-                </Link>
-              );
-            })}
-          </section>
-
-          {/* AVERTISSEMENT ÉDUCATIF */}
-
-          <section className="mt-8 rounded-[28px] border border-violet-100 bg-violet-50 p-5 md:p-6">
-            <div className="flex items-start gap-3">
-              <ShieldCheck className="h-6 w-6 shrink-0 text-violet-800" />
+        {atelierRecommande && (
+          <section className="mt-8 rounded-2xl bg-[#e4d9ed] p-6 sm:p-8">
+            <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
 
               <div>
-                <p className="font-black text-violet-800">
-                  Outil éducatif
+                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#765383]">
+                  <Target className="h-4 w-4" />
+                  Prochain objectif
                 </p>
 
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  Les prescriptions, les étiquettes, les patients,
-                  les seringues, les pompes et les situations
-                  présentées sont fictifs et conçus pour
-                  l&apos;apprentissage.
-                </p>
+                <h2
+                  className="mt-3 text-3xl"
+                  style={serifLaboratoire}
+                >
+                  {atelierRecommande.titre}
+                </h2>
 
-                <p className="mt-3 text-sm leading-6 text-slate-600">
-                  Cet outil ne doit pas servir à déterminer,
-                  préparer, administrer, diluer ou ajuster un
-                  traitement chez un véritable patient.
-                  Les concentrations, les graduations, les
-                  compatibilités et les modalités de préparation
-                  doivent être vérifiées avec les références
-                  cliniques appropriées.
-                </p>
-
-                <p className="mt-3 text-sm leading-6 text-slate-600">
-                  Il ne remplace pas les protocoles, les monographies,
-                  les instructions du fabricant, les doubles
-                  vérifications requises ni le jugement clinique.
+                <p className="mt-3 text-sm leading-7 text-[#493056]">
+                  Il te reste{" "}
+                  {objectif -
+                    statistiques[atelierRecommande.id].reussis}{" "}
+                  exercice(s) à réussir dans cet atelier
+                  pour atteindre ton objectif actuel.
                 </p>
               </div>
+
+              <a
+                href="#atelier-actif"
+                onClick={() =>
+                  changerAtelier(atelierRecommande.id)
+                }
+                className={boutonPrincipal}
+              >
+                Pratiquer cet atelier
+                <ArrowRight className="h-4 w-4" />
+              </a>
             </div>
           </section>
-        </div>
-      </section>
+        )}
+
+        {/* PROGRESSION DÉTAILLÉE */}
+
+        <section
+          id="progression"
+          className="mt-16 scroll-mt-28"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2
+                className="text-4xl sm:text-5xl"
+                style={serifLaboratoire}
+              >
+                Mes résultats.
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-[#64566d]">
+                Consulte tes réussites et identifie
+                les compétences à pratiquer davantage.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={reinitialiserSession}
+              className={boutonSecondaire}
+            >
+              <RefreshCw className="h-4 w-4" />
+              Nouvelle session
+            </button>
+          </div>
+
+          <div className="mt-6 overflow-hidden rounded-2xl border border-[#ded4e1] bg-white">
+            {ateliers.map((item) => {
+              const Icon = item.icon;
+
+              const stat = statistiques[item.id];
+
+              const taux =
+                stat.total > 0
+                  ? Math.round(
+                      (stat.reussis / stat.total) * 100
+                    )
+                  : 0;
+
+              return (
+                <div
+                  key={item.id}
+                  className="border-b border-[#ded4e1] p-6 last:border-0 sm:p-8"
+                >
+                  <div className="grid items-center gap-5 md:grid-cols-[1.3fr_0.7fr_1fr]">
+
+                    <div className="flex items-center gap-4">
+                      <div
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${item.couleur}`}
+                      >
+                        <Icon className="h-6 w-6" />
+                      </div>
+
+                      <div>
+                        <h3 className="font-semibold">
+                          {item.titre}
+                        </h3>
+
+                        <p className="mt-1 text-xs text-[#765383]">
+                          {stat.total === 0
+                            ? "Pas encore pratiqué"
+                            : `${stat.total} exercice(s) complété(s)`}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-6">
+                      <div>
+                        <p className="text-xs text-[#765383]">
+                          Réussites
+                        </p>
+
+                        <p className="mt-1 text-2xl font-semibold text-[#4c6855]">
+                          {stat.reussis}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-xs text-[#765383]">
+                          À revoir
+                        </p>
+
+                        <p className="mt-1 text-2xl font-semibold text-[#854557]">
+                          {stat.total - stat.reussis}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between gap-2">
+                        <p className="text-xs font-semibold text-[#765383]">
+                          Taux de réussite
+                        </p>
+
+                        <span className="text-xs font-semibold">
+                          {stat.total ? `${taux} %` : "—"}
+                        </span>
+                      </div>
+
+                      <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#e4d9ed]">
+                        <div
+                          className={`h-full rounded-full transition-all ${
+                            taux >= 80
+                              ? "bg-[#789587]"
+                              : taux >= 60
+                                ? "bg-[#987ba5]"
+                                : "bg-[#c5a573]"
+                          }`}
+                          style={{
+                            width: `${taux}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                    <p
+                      className={`text-xs font-semibold ${
+                        stat.reussis >= objectif
+                          ? "text-[#4c6855]"
+                          : "text-[#765383]"
+                      }`}
+                    >
+                      {stat.reussis >= objectif
+                        ? "Objectif de session atteint"
+                        : `${Math.min(stat.reussis, objectif)}/${objectif} exercices réussis`}
+                    </p>
+
+                    <a
+                      href="#atelier-actif"
+                      onClick={() =>
+                        changerAtelier(item.id)
+                      }
+                      className="inline-flex items-center gap-2 text-xs font-semibold text-[#765383] transition hover:text-[#33213e]"
+                    >
+                      Pratiquer
+                      <ArrowRight className="h-4 w-4" />
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <p className="mt-4 text-xs leading-6 text-[#765383]">
+            Les résultats sont conservés pendant cette session.
+            Ils ne représentent pas une validation officielle
+            de compétence clinique.
+          </p>
+        </section>
+
+        {/* AUTRES OUTILS */}
+
+        <section className="mt-12">
+          <h2
+            className="text-3xl"
+            style={serifLaboratoire}
+          >
+            Poursuis ton entraînement.
+          </h2>
+
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            <Link
+              href="/calculs"
+              className="group flex flex-col rounded-[24px] bg-[#e4d9ed] p-7 transition hover:-translate-y-1"
+            >
+              <Calculator
+                className="h-9 w-9 text-[#493056]"
+                strokeWidth={1.5}
+              />
+
+              <h3
+                className="mt-6 text-3xl"
+                style={serifLaboratoire}
+              >
+                Exercices de calcul
+              </h3>
+
+              <p className="mt-3 flex-1 text-sm leading-7 text-[#493056]">
+                Révise les formules, les conversions,
+                les doses et les calculs de perfusion.
+              </p>
+
+              <p className="mt-6 flex items-center gap-2 text-sm font-semibold">
+                Pratiquer les calculs
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </p>
+            </Link>
+
+            <Link
+              href="/calculs/examen"
+              className="group flex flex-col rounded-[24px] bg-[#493056] p-7 text-white transition hover:-translate-y-1"
+            >
+              <ClipboardCheck
+                className="h-9 w-9 text-[#dfd4ee]"
+                strokeWidth={1.5}
+              />
+
+              <h3
+                className="mt-6 text-3xl"
+                style={serifLaboratoire}
+              >
+                Mode examen
+              </h3>
+
+              <p className="mt-3 flex-1 text-sm leading-7 text-[#e4d9ed]">
+                Mets tes connaissances à l’épreuve
+                et prépare-toi à une évaluation de
+                calculs de médicaments.
+              </p>
+
+              <p className="mt-6 flex items-center gap-2 text-sm font-semibold">
+                Commencer un examen
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </p>
+            </Link>
+          </div>
+        </section>
+
+        {/* AVERTISSEMENT */}
+
+        <footer className="mt-12 rounded-2xl border border-[#ded4e1] bg-white p-6 sm:p-8">
+          <div className="flex items-start gap-4">
+            <ShieldCheck className="h-6 w-6 shrink-0 text-[#765383]" />
+
+            <div>
+              <h2 className="font-semibold">
+                Un laboratoire conçu pour apprendre.
+              </h2>
+
+              <p className="mt-3 text-xs leading-7 text-[#64566d]">
+                Les prescriptions, étiquettes, seringues,
+                pompes, concentrations et situations
+                présentées sont fictives et destinées
+                exclusivement à l’apprentissage.
+              </p>
+
+              <p className="mt-3 text-xs leading-7 text-[#64566d]">
+                Cet outil ne doit pas être utilisé pour
+                déterminer, préparer, diluer, administrer
+                ou ajuster un traitement chez un véritable
+                patient. Les modalités de préparation,
+                concentrations, graduations et compatibilités
+                doivent être validées avec les références
+                professionnelles appropriées.
+              </p>
+
+              <p className="mt-3 text-xs leading-7 text-[#64566d]">
+                Le laboratoire ne remplace pas les
+                monographies, les instructions des fabricants,
+                les protocoles, les doubles vérifications
+                requises ni le jugement clinique.
+              </p>
+
+              <p className="mt-4 text-xs font-semibold text-[#765383]">
+                Repère PTI · Repère Calculs
+              </p>
+            </div>
+          </div>
+        </footer>
+
+      </div>
     </main>
   );
 }
